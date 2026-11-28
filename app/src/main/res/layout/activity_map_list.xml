@@ -1,10 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#0F1020"
     tools:context=".MapListActivity">
+
+    <!-- Map screen heading -->
+    <TextView
+        android:id="@+id/mapHeading"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="16dp"
+        android:text="Cinema Locations"
+        android:textColor="#FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Instructions for selecting a movie -->
+    <TextView
+        android:id="@+id/mapInstructions"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp"
+        android:text="Tap a cinema marker to view movie details"
+        android:textColor="#A6A6BC"
+        android:textSize="14sp"
+        app:layout_constraintTop_toBottomOf="@id/mapHeading"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Displays all saved cinema locations -->
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapList"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/mapInstructions"
+        app:layout_constraintBottom_toTopOf="@id/mapAttribution"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- OpenStreetMap attribution -->
+    <TextView
+        android:id="@+id/mapAttribution"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:text="© OpenStreetMap contributors"
+        android:textColor="#A6A6BC"
+        android:textSize="12sp"
+        android:gravity="end"
+        app:layout_constraintTop_toBottomOf="@id/mapList"
+        app:layout_constraintBottom_toTopOf="@id/movieInfoPanel"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Displays information about the selected movie -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/movieInfoPanel"
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="#1C1D32"
+        android:padding="12dp"
+        app:layout_constraintBottom_toTopOf="@id/editMovieButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Selected movie poster -->
+        <ImageView
+            android:id="@+id/mapImageView"
+            android:layout_width="100dp"
+            android:layout_height="0dp"
+            android:src="@android:drawable/ic_menu_gallery"
+            android:scaleType="fitCenter"
+            android:contentDescription="Selected movie poster"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Selected movie title -->
+        <TextView
+            android:id="@+id/mapTitleText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="No movie selected"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toEndOf="@id/mapImageView"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Selected movie release date -->
+        <TextView
+            android:id="@+id/mapDateText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:text="Release date"
+            android:textColor="#B5A4FF"
+            android:textSize="14sp"
+            app:layout_constraintTop_toBottomOf="@id/mapTitleText"
+            app:layout_constraintStart_toEndOf="@id/mapImageView"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Allows longer descriptions to be scrolled -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintTop_toBottomOf="@id/mapDateText"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/mapImageView"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <!-- Selected movie description -->
+            <TextView
+                android:id="@+id/mapDescText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Select a marker to display movie information."
+                android:textColor="#A6A6BC"
+                android:textSize="14sp" />
+
+        </ScrollView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Opens the selected movie for editing -->
+    <Button
+        android:id="@+id/editMovieButton"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="6dp"
+        android:layout_marginBottom="16dp"
+        android:text="EDIT MOVIE"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#7856FF"
+        android:enabled="false"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/mapReturnButton"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- Returns to the main menu -->
+    <Button
+        android:id="@+id/mapReturnButton"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:text="RETURN"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#7856FF"
+        app:layout_constraintStart_toEndOf="@id/editMovieButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
