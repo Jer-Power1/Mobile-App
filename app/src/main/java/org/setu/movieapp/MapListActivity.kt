@@ -3,6 +3,7 @@ package org.setu.movieapp
 
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -59,6 +60,14 @@ class MapListActivity : AppCompatActivity() {
         mapDescText = findViewById(R.id.mapDescText)
         mapDateText = findViewById(R.id.mapDateText)
         mapImageView = findViewById(R.id.mapImageView)
+
+        val mapReturnButton =
+            findViewById<Button>(R.id.mapReturnButton)
+
+        // Return to the main menu
+        mapReturnButton.setOnClickListener {
+            finish()
+        }
 
         // Initialise the map
         mapView.setTileSource(TileSourceFactory.MAPNIK)
