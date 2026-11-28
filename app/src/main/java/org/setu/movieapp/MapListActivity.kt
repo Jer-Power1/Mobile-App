@@ -1,12 +1,14 @@
 
 package org.setu.movieapp
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -30,6 +32,13 @@ class MapListActivity : AppCompatActivity() {
     private lateinit var editMovieButton: Button
 
     private var selectedMovieId: Long? = null
+
+    // Refresh the map after returning from the edit screen
+    private val editMovieLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        loadMarkers()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,9 +79,19 @@ class MapListActivity : AppCompatActivity() {
         val mapReturnButton =
             findViewById<Button>(R.id.mapReturnButton)
 
+        // Restore the selected movie if the activity is recreated
+        selectedMovieId = savedInstanceState
+            ?.getLong("selectedMovieId", -1L)
+            ?.takeIf { it != -1L }
+
         // Return to the main menu
         mapReturnButton.setOnClickListener {
             finish()
+        }
+
+        // Open the selected movie for editing
+        editMovieButton.setOnClickListener {
+            editSelectedMovie()
         }
 
         // Initialise the map
@@ -89,11 +108,41 @@ class MapListActivity : AppCompatActivity() {
         loadMarkers()
     }
 
+    // Opens the existing movie editing screen
+    private fun editSelectedMovie() {
+
+        val movieId = selectedMovieId ?: return
+
+        val movie = AppData.movies.findOne(movieId)
+
+        // Check that the selected movie still exists
+        if (movie == null) {
+            loadMarkers()
+            return
+        }
+
+        val editIntent = Intent(
+            this,
+            AddEditActivity::class.java
+        )
+
+        editIntent.putExtra("id", movieId)
+
+        editMovieLauncher.launch(editIntent)
+
+        Timber.i("Editing movie from map: ${movie.title}")
+    }
+
     // Loads markers for movies with saved cinema locations
     private fun loadMarkers() {
 
+        // Remove old markers before refreshing the map
+        mapView.overlays.removeAll { it is Marker }
+
         val movies = AppData.movies.findAll()
         val locations = ArrayList<GeoPoint>()
+
+        var selectedMovie: Movie? = null
 
         for (movie in movies) {
 
@@ -133,14 +182,34 @@ class MapListActivity : AppCompatActivity() {
 
             // Store the location for automatic zoom
             locations.add(location)
+
+            // Find the previously selected movie
+            if (movie.id == selectedMovieId) {
+                selectedMovie = movie
+            }
         }
 
         // Handle an empty map
         if (locations.isEmpty()) {
+
             showEmptyMap()
+
+            mapView.controller.setZoom(12.0)
+            mapView.controller.setCenter(
+                GeoPoint(52.245954, -7.139539)
+            )
+
         } else {
+
             mapInstructions.text =
                 "Tap a cinema marker to view movie details"
+
+            // Refresh the selected movie information
+            if (selectedMovie != null) {
+                displayMovie(selectedMovie)
+            } else {
+                clearSelection()
+            }
 
             zoomToLocations(locations)
         }
@@ -148,6 +217,25 @@ class MapListActivity : AppCompatActivity() {
         mapView.invalidate()
 
         Timber.i("Loaded ${locations.size} cinema markers")
+    }
+
+    // Resets the information panel when no movie is selected
+    private fun clearSelection() {
+
+        selectedMovieId = null
+
+        mapTitleText.text = "No movie selected"
+
+        mapDescText.text =
+            "Select a marker to display movie information."
+
+        mapDateText.text = "Release date"
+
+        mapImageView.setImageResource(
+            android.R.drawable.ic_menu_gallery
+        )
+
+        editMovieButton.isEnabled = false
     }
 
     // Displays a message when no cinema locations are saved
@@ -251,6 +339,9 @@ class MapListActivity : AppCompatActivity() {
 
         selectedMovieId = movie.id
 
+        // Enable editing when a movie is selected
+        editMovieButton.isEnabled = true
+
         mapTitleText.text = movie.title
 
         mapDescText.text = movie.description.ifBlank {
@@ -307,6 +398,17 @@ class MapListActivity : AppCompatActivity() {
         }
 
         Timber.i("Selected movie: ${movie.title}")
+    }
+
+    // Save the selected movie when the activity is recreated
+    override fun onSaveInstanceState(outState: Bundle) {
+
+        outState.putLong(
+            "selectedMovieId",
+            selectedMovieId ?: -1L
+        )
+
+        super.onSaveInstanceState(outState)
     }
 
     // Resume the map when the activity becomes visible
