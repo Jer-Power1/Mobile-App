@@ -20,6 +20,9 @@ class MainActivity : AppCompatActivity() {
         val addMovieButton =
             findViewById<Button>(R.id.addMovieButton)
 
+        val viewCinemaMapButton =
+            findViewById<Button>(R.id.viewCinemaMapButton)
+
         // Opens the movie list
         viewMoviesButton.setOnClickListener {
             startActivity(
@@ -31,6 +34,13 @@ class MainActivity : AppCompatActivity() {
         addMovieButton.setOnClickListener {
             startActivity(
                 Intent(this, AddEditActivity::class.java)
+            )
+        }
+
+        // Opens the cinema map screen
+        viewCinemaMapButton.setOnClickListener {
+            startActivity(
+                Intent(this, MapListActivity::class.java)
             )
         }
 

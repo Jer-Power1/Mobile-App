@@ -37,6 +37,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="48dp" />
 
+    <!-- Opens the movie list -->
     <Button
         android:id="@+id/viewMoviesButton"
         android:layout_width="match_parent"
@@ -48,6 +49,7 @@
         android:backgroundTint="#7856FF"
         android:layout_marginBottom="16dp" />
 
+    <!-- Opens the add movie screen -->
     <Button
         android:id="@+id/addMovieButton"
         android:layout_width="match_parent"
@@ -56,8 +58,18 @@
         android:textSize="15sp"
         android:textStyle="bold"
         android:textColor="#FFFFFF"
+        android:backgroundTint="#292A45"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Opens the cinema map screen -->
+    <Button
+        android:id="@+id/viewCinemaMapButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="VIEW CINEMA MAP"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
         android:backgroundTint="#292A45" />
-
-
 
 </LinearLayout>
