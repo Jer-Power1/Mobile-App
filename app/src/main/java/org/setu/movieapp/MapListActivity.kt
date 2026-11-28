@@ -1,7 +1,10 @@
 
 package org.setu.movieapp
 
+import android.net.Uri
 import android.os.Bundle
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,6 +19,12 @@ import timber.log.Timber
 class MapListActivity : AppCompatActivity() {
 
     private lateinit var mapView: MapView
+    private lateinit var mapTitleText: TextView
+    private lateinit var mapDescText: TextView
+    private lateinit var mapDateText: TextView
+    private lateinit var mapImageView: ImageView
+
+    private var selectedMovieId: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,8 +53,14 @@ class MapListActivity : AppCompatActivity() {
             insets
         }
 
-        // Initialise the map
+        // Connect the layout elements
         mapView = findViewById(R.id.mapList)
+        mapTitleText = findViewById(R.id.mapTitleText)
+        mapDescText = findViewById(R.id.mapDescText)
+        mapDateText = findViewById(R.id.mapDateText)
+        mapImageView = findViewById(R.id.mapImageView)
+
+        // Initialise the map
         mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setMultiTouchControls(true)
 
@@ -95,6 +110,12 @@ class MapListActivity : AppCompatActivity() {
                 Marker.ANCHOR_BOTTOM
             )
 
+            // Display movie details when a marker is selected
+            marker.setOnMarkerClickListener { _, _ ->
+                displayMovie(movie)
+                true
+            }
+
             mapView.overlays.add(marker)
 
             // Remember the first saved cinema location
@@ -114,6 +135,69 @@ class MapListActivity : AppCompatActivity() {
         mapView.invalidate()
 
         Timber.i("Loaded $markerCount cinema markers")
+    }
+
+    // Displays information about the selected movie
+    private fun displayMovie(movie: Movie) {
+
+        selectedMovieId = movie.id
+
+        mapTitleText.text = movie.title
+
+        mapDescText.text = movie.description.ifBlank {
+            "No description available"
+        }
+
+        // Convert the saved month number into a month name
+        val monthNames = listOf(
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+        )
+
+        val day = movie.releaseDay.toInt()
+        val month = movie.releaseMonth.toInt()
+
+        val monthName = monthNames.getOrNull(month - 1)
+
+        // Display the movie release date
+        if (monthName != null && day in 1..31) {
+            mapDateText.text = "Release: $day $monthName"
+        } else {
+            mapDateText.text = "Release date unavailable"
+        }
+
+        // Clear the previous movie poster
+        mapImageView.setImageDrawable(null)
+
+        // Display the selected movie poster
+        val imageUri = movie.imageUri
+
+        if (!imageUri.isNullOrBlank()) {
+            try {
+                mapImageView.setImageURI(Uri.parse(imageUri))
+            } catch (e: Exception) {
+                Timber.e(e, "Unable to display movie poster")
+            }
+        }
+
+        // Display a placeholder if no poster is available
+        if (mapImageView.drawable == null) {
+            mapImageView.setImageResource(
+                android.R.drawable.ic_menu_gallery
+            )
+        }
+
+        Timber.i("Selected movie: ${movie.title}")
     }
 
     // Resume the map when the activity becomes visible
