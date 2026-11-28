@@ -10,8 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
@@ -24,6 +26,8 @@ class MapListActivity : AppCompatActivity() {
     private lateinit var mapDescText: TextView
     private lateinit var mapDateText: TextView
     private lateinit var mapImageView: ImageView
+    private lateinit var mapInstructions: TextView
+    private lateinit var editMovieButton: Button
 
     private var selectedMovieId: Long? = null
 
@@ -60,6 +64,8 @@ class MapListActivity : AppCompatActivity() {
         mapDescText = findViewById(R.id.mapDescText)
         mapDateText = findViewById(R.id.mapDateText)
         mapImageView = findViewById(R.id.mapImageView)
+        mapInstructions = findViewById(R.id.mapInstructions)
+        editMovieButton = findViewById(R.id.editMovieButton)
 
         val mapReturnButton =
             findViewById<Button>(R.id.mapReturnButton)
@@ -87,9 +93,7 @@ class MapListActivity : AppCompatActivity() {
     private fun loadMarkers() {
 
         val movies = AppData.movies.findAll()
-
-        var firstLocation: GeoPoint? = null
-        var markerCount = 0
+        val locations = ArrayList<GeoPoint>()
 
         for (movie in movies) {
 
@@ -127,23 +131,119 @@ class MapListActivity : AppCompatActivity() {
 
             mapView.overlays.add(marker)
 
-            // Remember the first saved cinema location
-            if (firstLocation == null) {
-                firstLocation = location
-            }
-
-            markerCount++
+            // Store the location for automatic zoom
+            locations.add(location)
         }
 
-        // Centre the map on the first saved location
-        firstLocation?.let {
-            mapView.controller.setCenter(it)
+        // Handle an empty map
+        if (locations.isEmpty()) {
+            showEmptyMap()
+        } else {
+            mapInstructions.text =
+                "Tap a cinema marker to view movie details"
+
+            zoomToLocations(locations)
         }
 
-        // Refresh the map
         mapView.invalidate()
 
-        Timber.i("Loaded $markerCount cinema markers")
+        Timber.i("Loaded ${locations.size} cinema markers")
+    }
+
+    // Displays a message when no cinema locations are saved
+    private fun showEmptyMap() {
+
+        selectedMovieId = null
+
+        mapInstructions.text = "No saved cinema locations"
+
+        mapTitleText.text = "No cinema locations"
+
+        mapDescText.text = if (AppData.movies.loadError != null) {
+            "Saved movies could not be loaded."
+        } else {
+            "Add a cinema location to a movie to display it on the map."
+        }
+
+        mapDateText.text = ""
+
+        mapImageView.setImageResource(
+            android.R.drawable.ic_menu_gallery
+        )
+
+        editMovieButton.isEnabled = false
+    }
+
+    // Automatically adjusts the map to display saved locations
+    private fun zoomToLocations(locations: List<GeoPoint>) {
+
+        if (locations.isEmpty()) {
+            return
+        }
+
+        // Wait until the map has been measured
+        mapView.doOnLayout {
+
+            val firstLocation = locations.first()
+
+            // Check whether all markers share the same location
+            val sameLocation = locations.all {
+                it.latitude == firstLocation.latitude &&
+                        it.longitude == firstLocation.longitude
+            }
+
+            if (sameLocation) {
+
+                // Zoom in when there is only one unique location
+                mapView.controller.setZoom(15.0)
+                mapView.controller.setCenter(firstLocation)
+
+            } else {
+
+                // Find the outer edges of all saved locations
+                val north = locations.maxOf { it.latitude }
+                val south = locations.minOf { it.latitude }
+                val east = locations.maxOf { it.longitude }
+                val west = locations.minOf { it.longitude }
+
+                // Add a small minimum area for nearby markers
+                val latitudePadding =
+                    if (north - south < 0.002) 0.001 else 0.0
+
+                val longitudePadding =
+                    if (east - west < 0.002) 0.001 else 0.0
+
+                val boundingBox = BoundingBox(
+                    (north + latitudePadding).coerceAtMost(90.0),
+                    (east + longitudePadding).coerceAtMost(180.0),
+                    (south - latitudePadding).coerceAtLeast(-90.0),
+                    (west - longitudePadding).coerceAtLeast(-180.0)
+                )
+
+                // Leave space around the markers
+                val padding =
+                    (32 * resources.displayMetrics.density).toInt()
+
+                val safePadding = minOf(
+                    padding,
+                    mapView.width / 4,
+                    mapView.height / 4
+                )
+
+                mapView.zoomToBoundingBox(
+                    boundingBox,
+                    false,
+                    safePadding
+                )
+
+                // Prevent excessive zoom for nearby locations
+                if (mapView.zoomLevelDouble > 16.0) {
+                    mapView.controller.setZoom(16.0)
+                }
+            }
+
+            mapView.invalidate()
+        }
     }
 
     // Displays information about the selected movie
