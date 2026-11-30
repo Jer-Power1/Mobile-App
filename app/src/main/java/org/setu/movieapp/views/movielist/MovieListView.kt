@@ -1,9 +1,10 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.movielist
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
@@ -14,9 +15,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import org.setu.movieapp.R
 import org.setu.movieapp.models.Movie
+import org.setu.movieapp.views.addedit.AddEditView
 
-class MovieListActivity : AppCompatActivity(), OnMovieListener {
+class MovieListView : AppCompatActivity(), OnMovieListener {
 
     private lateinit var presenter: MovieListPresenter
 
@@ -55,7 +58,7 @@ class MovieListActivity : AppCompatActivity(), OnMovieListener {
             override fun getView(
                 position: Int,
                 convertView: View?,
-                parent: android.view.ViewGroup
+                parent: ViewGroup
             ): View {
 
                 val view = super.getView(
@@ -65,7 +68,7 @@ class MovieListActivity : AppCompatActivity(), OnMovieListener {
                 )
 
                 (view as TextView).setTextColor(
-                    android.graphics.Color.WHITE
+                    Color.WHITE
                 )
 
                 return view
@@ -137,7 +140,7 @@ class MovieListActivity : AppCompatActivity(), OnMovieListener {
 
         val intent = Intent(
             this,
-            AddEditActivity::class.java
+            AddEditView::class.java
         )
 
         intent.putExtra("id", movieId)

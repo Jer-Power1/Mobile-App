@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.maplist
 
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.Movie
@@ -7,7 +6,7 @@ import org.setu.movieapp.models.MovieList
 import timber.log.Timber
 
 class MapListPresenter(
-    private val view: MapListActivity,
+    private val view: MapListView,
     private val movies: MovieList = AppData.movies
 ) {
 

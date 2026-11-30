@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.movielist
 
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.Movie
@@ -8,7 +7,7 @@ import timber.log.Timber
 import java.io.IOException
 
 class MovieListPresenter(
-    private val view: MovieListActivity,
+    private val view: MovieListView,
     private val movies: MovieList = AppData.movies
 ) {
 

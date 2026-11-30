@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.maplist
 
 import android.content.Intent
 import android.net.Uri
@@ -19,10 +18,12 @@ import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import org.setu.movieapp.R
 import org.setu.movieapp.models.Movie
+import org.setu.movieapp.views.addedit.AddEditView
 import timber.log.Timber
 
-class MapListActivity : AppCompatActivity() {
+class MapListView : AppCompatActivity() {
 
     private lateinit var presenter: MapListPresenter
 
@@ -343,7 +344,7 @@ class MapListActivity : AppCompatActivity() {
 
         val editIntent = Intent(
             this,
-            AddEditActivity::class.java
+            AddEditView::class.java
         )
 
         editIntent.putExtra("id", movieId)

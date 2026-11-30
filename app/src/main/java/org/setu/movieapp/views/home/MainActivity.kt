@@ -1,10 +1,13 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.home
 
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import org.setu.movieapp.views.addedit.AddEditView
+import org.setu.movieapp.views.maplist.MapListView
+import org.setu.movieapp.views.movielist.MovieListView
+import org.setu.movieapp.R
 import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {
@@ -26,21 +29,21 @@ class MainActivity : AppCompatActivity() {
         // Opens the movie list
         viewMoviesButton.setOnClickListener {
             startActivity(
-                Intent(this, MovieListActivity::class.java)
+                Intent(this, MovieListView::class.java)
             )
         }
 
         // Opens the add movie screen
         addMovieButton.setOnClickListener {
             startActivity(
-                Intent(this, AddEditActivity::class.java)
+                Intent(this, AddEditView::class.java)
             )
         }
 
         // Opens the cinema map screen
         viewCinemaMapButton.setOnClickListener {
             startActivity(
-                Intent(this, MapListActivity::class.java)
+                Intent(this, MapListView::class.java)
             )
         }
 

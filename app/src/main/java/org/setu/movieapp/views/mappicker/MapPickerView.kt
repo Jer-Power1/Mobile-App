@@ -1,7 +1,5 @@
+package org.setu.movieapp.views.mappicker
 
-package org.setu.movieapp
-
-import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -14,8 +12,9 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.setu.movieapp.R
 
-class MapPickerActivity : AppCompatActivity() {
+class MapPickerView : AppCompatActivity() {
 
     private lateinit var presenter: MapPickerPresenter
 
@@ -206,7 +205,7 @@ class MapPickerActivity : AppCompatActivity() {
         result.putExtra("latitude", latitude)
         result.putExtra("longitude", longitude)
 
-        setResult(Activity.RESULT_OK, result)
+        setResult(RESULT_OK, result)
 
         finish()
     }

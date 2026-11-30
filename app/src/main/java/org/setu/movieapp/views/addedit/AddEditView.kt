@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.addedit
 
 import android.app.DatePickerDialog
 import android.content.Intent
@@ -12,9 +11,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import org.setu.movieapp.views.mappicker.MapPickerView
+import org.setu.movieapp.R
 import java.util.Calendar
 
-class AddEditActivity : AppCompatActivity() {
+class AddEditView : AppCompatActivity() {
 
     private lateinit var presenter: AddEditPresenter
 
@@ -146,7 +147,7 @@ class AddEditActivity : AppCompatActivity() {
 
         val mapIntent = Intent(
             this,
-            MapPickerActivity::class.java
+            MapPickerView::class.java
         )
 
         // Pass the previously selected cinema location

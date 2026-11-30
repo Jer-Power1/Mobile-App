@@ -1,4 +1,4 @@
-package org.setu.movieapp
+package org.setu.movieapp.views.addedit
 
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.Movie
@@ -7,7 +7,7 @@ import java.io.IOException
 import java.util.Locale
 
 class AddEditPresenter(
-    private val view: AddEditActivity,
+    private val view: AddEditView,
     private val movies: MovieList = AppData.movies
 ) {
 

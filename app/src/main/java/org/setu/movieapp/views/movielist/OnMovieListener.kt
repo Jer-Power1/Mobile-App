@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.movielist
 
 import org.setu.movieapp.models.Movie
 

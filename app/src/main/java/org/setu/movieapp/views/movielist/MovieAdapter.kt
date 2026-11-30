@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.views.movielist
 
 import android.net.Uri
 import android.view.LayoutInflater
@@ -8,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import org.setu.movieapp.R
 import org.setu.movieapp.models.Movie
 
 // Connects the movie list to the RecyclerView
