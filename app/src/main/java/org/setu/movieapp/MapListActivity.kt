@@ -23,6 +23,8 @@ import timber.log.Timber
 
 class MapListActivity : AppCompatActivity() {
 
+    private lateinit var presenter: MapListPresenter
+
     private lateinit var mapView: MapView
     private lateinit var mapTitleText: TextView
     private lateinit var mapDescText: TextView
@@ -31,13 +33,12 @@ class MapListActivity : AppCompatActivity() {
     private lateinit var mapInstructions: TextView
     private lateinit var editMovieButton: Button
 
-    private var selectedMovieId: Long? = null
-
-    // Refresh the map after returning from the edit screen
+    // Refresh the map after returning from editing
     private val editMovieLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        loadMarkers()
+
+        presenter.loadMarkers()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +55,7 @@ class MapListActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
         ) { v, insets ->
+
             val systemBars =
                 insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
@@ -79,88 +81,71 @@ class MapListActivity : AppCompatActivity() {
         val mapReturnButton =
             findViewById<Button>(R.id.mapReturnButton)
 
-        // Restore the selected movie if the activity is recreated
-        selectedMovieId = savedInstanceState
-            ?.getLong("selectedMovieId", -1L)
-            ?.takeIf { it != -1L }
+        // Create the presenter
+        presenter = MapListPresenter(this)
 
         // Return to the main menu
         mapReturnButton.setOnClickListener {
-            finish()
+
+            presenter.returnToMenu()
         }
 
         // Open the selected movie for editing
         editMovieButton.setOnClickListener {
-            editSelectedMovie()
+
+            presenter.editSelectedMovie()
         }
 
         // Initialise the map
         mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setMultiTouchControls(true)
 
-        // Set Waterford as the default map location
+        showDefaultLocation()
+
+        // Restore the selected movie if the activity is recreated
+        val selectedMovieId = savedInstanceState
+            ?.getLong("selectedMovieId", -1L)
+            ?.takeIf { it != -1L }
+
+        // Load saved cinema locations
+        presenter.initialise(selectedMovieId)
+    }
+
+    // Set Waterford as the default map location
+    private fun showDefaultLocation() {
+
         mapView.controller.setZoom(12.0)
+
         mapView.controller.setCenter(
             GeoPoint(52.245954, -7.139539)
         )
-
-        // Display saved cinema locations
-        loadMarkers()
     }
 
-    // Opens the existing movie editing screen
-    private fun editSelectedMovie() {
+    // Removes existing markers before refreshing
+    fun clearMarkers() {
 
-        val movieId = selectedMovieId ?: return
-
-        val movie = AppData.movies.findOne(movieId)
-
-        // Check that the selected movie still exists
-        if (movie == null) {
-            loadMarkers()
-            return
+        mapView.overlays.removeAll {
+            it is Marker
         }
 
-        val editIntent = Intent(
-            this,
-            AddEditActivity::class.java
-        )
-
-        editIntent.putExtra("id", movieId)
-
-        editMovieLauncher.launch(editIntent)
-
-        Timber.i("Editing movie from map: ${movie.title}")
+        mapView.invalidate()
     }
 
-    // Loads markers for movies with saved cinema locations
-    private fun loadMarkers() {
+    // Displays saved cinema locations
+    fun showMarkers(movies: List<Movie>) {
 
-        // Remove old markers before refreshing the map
-        mapView.overlays.removeAll { it is Marker }
-
-        val movies = AppData.movies.findAll()
         val locations = ArrayList<GeoPoint>()
-
-        var selectedMovie: Movie? = null
 
         for (movie in movies) {
 
-            val latitude = movie.latitude
-            val longitude = movie.longitude
+            val latitude = movie.latitude ?: continue
+            val longitude = movie.longitude ?: continue
 
-            // Skip movies without a valid cinema location
-            if (latitude == null || longitude == null ||
-                !latitude.isFinite() || !longitude.isFinite() ||
-                latitude !in -90.0..90.0 ||
-                longitude !in -180.0..180.0
-            ) {
-                continue
-            }
+            val location = GeoPoint(
+                latitude,
+                longitude
+            )
 
-            val location = GeoPoint(latitude, longitude)
-
-            // Create a marker for the movie
             val marker = Marker(mapView)
 
             marker.position = location
@@ -172,57 +157,32 @@ class MapListActivity : AppCompatActivity() {
                 Marker.ANCHOR_BOTTOM
             )
 
-            // Display movie details when a marker is selected
+            // Send marker selection events to the presenter
             marker.setOnMarkerClickListener { _, _ ->
-                displayMovie(movie)
+
+                presenter.selectMovie(movie.id)
+
                 true
             }
 
             mapView.overlays.add(marker)
 
-            // Store the location for automatic zoom
             locations.add(location)
-
-            // Find the previously selected movie
-            if (movie.id == selectedMovieId) {
-                selectedMovie = movie
-            }
         }
 
-        // Handle an empty map
-        if (locations.isEmpty()) {
-
-            showEmptyMap()
-
-            mapView.controller.setZoom(12.0)
-            mapView.controller.setCenter(
-                GeoPoint(52.245954, -7.139539)
-            )
-
-        } else {
-
-            mapInstructions.text =
-                "Tap a cinema marker to view movie details"
-
-            // Refresh the selected movie information
-            if (selectedMovie != null) {
-                displayMovie(selectedMovie)
-            } else {
-                clearSelection()
-            }
-
-            zoomToLocations(locations)
-        }
+        zoomToLocations(locations)
 
         mapView.invalidate()
-
-        Timber.i("Loaded ${locations.size} cinema markers")
     }
 
-    // Resets the information panel when no movie is selected
-    private fun clearSelection() {
+    // Displays instructions above the map
+    fun showMapInstructions(message: String) {
 
-        selectedMovieId = null
+        mapInstructions.text = message
+    }
+
+    // Resets the movie information panel
+    fun clearSelection() {
 
         mapTitleText.text = "No movie selected"
 
@@ -239,19 +199,13 @@ class MapListActivity : AppCompatActivity() {
     }
 
     // Displays a message when no cinema locations are saved
-    private fun showEmptyMap() {
-
-        selectedMovieId = null
+    fun showEmptyMap(message: String) {
 
         mapInstructions.text = "No saved cinema locations"
 
         mapTitleText.text = "No cinema locations"
 
-        mapDescText.text = if (AppData.movies.loadError != null) {
-            "Saved movies could not be loaded."
-        } else {
-            "Add a cinema location to a movie to display it on the map."
-        }
+        mapDescText.text = message
 
         mapDateText.text = ""
 
@@ -260,6 +214,8 @@ class MapListActivity : AppCompatActivity() {
         )
 
         editMovieButton.isEnabled = false
+
+        showDefaultLocation()
     }
 
     // Automatically adjusts the map to display saved locations
@@ -276,6 +232,7 @@ class MapListActivity : AppCompatActivity() {
 
             // Check whether all markers share the same location
             val sameLocation = locations.all {
+
                 it.latitude == firstLocation.latitude &&
                         it.longitude == firstLocation.longitude
             }
@@ -284,6 +241,7 @@ class MapListActivity : AppCompatActivity() {
 
                 // Zoom in when there is only one unique location
                 mapView.controller.setZoom(15.0)
+
                 mapView.controller.setCenter(firstLocation)
 
             } else {
@@ -326,6 +284,7 @@ class MapListActivity : AppCompatActivity() {
 
                 // Prevent excessive zoom for nearby locations
                 if (mapView.zoomLevelDouble > 16.0) {
+
                     mapView.controller.setZoom(16.0)
                 }
             }
@@ -334,70 +293,67 @@ class MapListActivity : AppCompatActivity() {
         }
     }
 
-    // Displays information about the selected movie
-    private fun displayMovie(movie: Movie) {
+    // Displays information supplied by the presenter
+    fun showMovieDetails(
+        title: String,
+        description: String,
+        releaseDate: String,
+        imageUri: String?
+    ) {
 
-        selectedMovieId = movie.id
-
-        // Enable editing when a movie is selected
         editMovieButton.isEnabled = true
 
-        mapTitleText.text = movie.title
-
-        mapDescText.text = movie.description.ifBlank {
-            "No description available"
-        }
-
-        // Convert the saved month number into a month name
-        val monthNames = listOf(
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December"
-        )
-
-        val day = movie.releaseDay.toInt()
-        val month = movie.releaseMonth.toInt()
-
-        val monthName = monthNames.getOrNull(month - 1)
-
-        // Display the movie release date
-        if (monthName != null && day in 1..31) {
-            mapDateText.text = "Release: $day $monthName"
-        } else {
-            mapDateText.text = "Release date unavailable"
-        }
+        mapTitleText.text = title
+        mapDescText.text = description
+        mapDateText.text = releaseDate
 
         // Clear the previous movie poster
         mapImageView.setImageDrawable(null)
 
         // Display the selected movie poster
-        val imageUri = movie.imageUri
-
         if (!imageUri.isNullOrBlank()) {
+
             try {
-                mapImageView.setImageURI(Uri.parse(imageUri))
+
+                mapImageView.setImageURI(
+                    Uri.parse(imageUri)
+                )
+
             } catch (e: Exception) {
-                Timber.e(e, "Unable to display movie poster")
+
+                Timber.e(
+                    e,
+                    "Unable to display movie poster"
+                )
             }
         }
 
         // Display a placeholder if no poster is available
         if (mapImageView.drawable == null) {
+
             mapImageView.setImageResource(
                 android.R.drawable.ic_menu_gallery
             )
         }
+    }
 
-        Timber.i("Selected movie: ${movie.title}")
+    // Opens the existing movie editing screen
+    fun openEditMovie(movieId: Long) {
+
+        val editIntent = Intent(
+            this,
+            AddEditActivity::class.java
+        )
+
+        editIntent.putExtra("id", movieId)
+
+        editMovieLauncher.launch(editIntent)
+    }
+
+    // Closes the cinema map screen
+    fun closeScreen() {
+
+        finish()
     }
 
     // Save the selected movie when the activity is recreated
@@ -405,7 +361,7 @@ class MapListActivity : AppCompatActivity() {
 
         outState.putLong(
             "selectedMovieId",
-            selectedMovieId ?: -1L
+            presenter.selectedMovieId ?: -1L
         )
 
         super.onSaveInstanceState(outState)
@@ -413,26 +369,35 @@ class MapListActivity : AppCompatActivity() {
 
     // Resume the map when the activity becomes visible
     override fun onResume() {
+
         super.onResume()
+
         mapView.onResume()
     }
 
     // Pause the map when leaving the activity
     override fun onPause() {
+
         super.onPause()
+
         mapView.onPause()
     }
 
     // Release map resources
     override fun onDestroy() {
+
         mapView.onDetach()
+
         super.onDestroy()
     }
 
     // Clear cached map tiles when memory is low
     override fun onLowMemory() {
+
         super.onLowMemory()
+
         mapView.tileProvider.clearTileCache()
+
         mapView.invalidate()
     }
 }
