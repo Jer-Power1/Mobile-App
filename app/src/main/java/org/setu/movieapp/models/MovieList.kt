@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.models
 
 import android.util.AtomicFile
 import com.google.gson.GsonBuilder

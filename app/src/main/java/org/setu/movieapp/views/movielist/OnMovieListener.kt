@@ -1,5 +1,6 @@
+package org.setu.movieapp.views.movielist
 
-package org.setu.movieapp
+import org.setu.movieapp.models.Movie
 
 interface OnMovieListener {
 

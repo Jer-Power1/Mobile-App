@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:name=".MovieApplication"
+        android:name=".main.MovieApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -18,28 +18,39 @@
 
         <!-- Cinema location picker screen -->
         <activity
-            android:name=".MapPickerActivity"
+            android:name=".views.mappicker.MapPickerView"
             android:exported="false" />
+
+        <!-- Add and edit movie screen -->
         <activity
-            android:name=".AddEditActivity"
+            android:name=".views.addedit.AddEditView"
             android:exported="false" />
+
+        <!-- Movie list screen -->
         <activity
-            android:name=".MovieListActivity"
+            android:name=".views.movielist.MovieListView"
             android:exported="false" />
+
+        <!-- Main menu screen -->
         <activity
-            android:name=".MainActivity"
+            android:name=".views.home.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
+
+        <!-- Cinema map screen -->
         <activity
-            android:name=".MapListActivity"
+            android:name=".views.maplist.MapListView"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

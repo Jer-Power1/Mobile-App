@@ -1,7 +1,7 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.main
 
 import android.content.Context
+import org.setu.movieapp.models.MovieList
 import java.io.File
 
 object AppData {
