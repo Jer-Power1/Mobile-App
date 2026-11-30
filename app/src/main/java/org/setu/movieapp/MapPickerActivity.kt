@@ -17,12 +17,10 @@ import org.osmdroid.views.overlay.Marker
 
 class MapPickerActivity : AppCompatActivity() {
 
-    private lateinit var map: MapView
-    private lateinit var selectedPoint: GeoPoint
-    private var selectedMarker: Marker? = null
+    private lateinit var presenter: MapPickerPresenter
 
-    private var movieTitle = ""
-    private var editingMovieId = -1L
+    private lateinit var map: MapView
+    private var selectedMarker: Marker? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,123 +36,126 @@ class MapPickerActivity : AppCompatActivity() {
         map.setTileSource(TileSourceFactory.MAPNIK)
         map.setMultiTouchControls(true)
 
+        // Create the presenter
+        presenter = MapPickerPresenter(this)
+
         // Receive the current movie details
-        movieTitle = intent.getStringExtra("movieTitle") ?: ""
+        val movieTitle =
+            intent.getStringExtra("movieTitle") ?: ""
 
-        editingMovieId = intent.getLongExtra("movieId", -1L)
+        val editingMovieId =
+            intent.getLongExtra("movieId", -1L)
 
-        // Receive the previously selected coordinates
         val latitude =
             intent.getDoubleExtra("latitude", Double.NaN)
 
         val longitude =
             intent.getDoubleExtra("longitude", Double.NaN)
 
-        // Use the saved location or start in Waterford
-        val start = if (
-            latitude.isFinite() &&
-            longitude.isFinite() &&
-            latitude in -90.0..90.0 &&
-            longitude in -180.0..180.0
-        ) {
-            GeoPoint(latitude, longitude)
-        } else {
-            GeoPoint(52.245954, -7.139539)
-        }
-
-        map.controller.setZoom(18.0)
-        map.controller.setCenter(start)
-
-        // Allows the user to select a location on the map
+        // Send map selection events to the presenter
         val receiver = object : MapEventsReceiver {
 
-            override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
-                setSelectedPoint(p)
+            override fun singleTapConfirmedHelper(
+                p: GeoPoint
+            ): Boolean {
+
+                presenter.selectLocation(
+                    p.latitude,
+                    p.longitude
+                )
+
                 return true
             }
 
-            override fun longPressHelper(p: GeoPoint): Boolean {
-                setSelectedPoint(p)
+            override fun longPressHelper(
+                p: GeoPoint
+            ): Boolean {
+
+                presenter.selectLocation(
+                    p.latitude,
+                    p.longitude
+                )
+
                 return true
             }
         }
 
         map.overlays.add(MapEventsOverlay(receiver))
 
-        // Display previously saved movie locations
-        showExistingMarkers()
-
-        // Display the selected location marker
-        setSelectedPoint(start)
+        // Initialise the selected location and saved markers
+        presenter.initialise(
+            movieTitle,
+            editingMovieId,
+            latitude,
+            longitude
+        )
 
         val confirmButton =
             findViewById<Button>(R.id.confirmLocationButton)
 
-        // Return the selected coordinates to the movie form
+        // Confirm the selected cinema location
         confirmButton.setOnClickListener {
 
-            val result = Intent()
-
-            result.putExtra("latitude", selectedPoint.latitude)
-            result.putExtra("longitude", selectedPoint.longitude)
-
-            setResult(Activity.RESULT_OK, result)
-
-            finish()
+            presenter.confirmLocation()
         }
     }
 
-    // Displays markers for saved movie locations
-    private fun showExistingMarkers() {
+    // Centres the map on the selected location
+    fun centreMap(
+        latitude: Double,
+        longitude: Double
+    ) {
 
-        val movies = AppData.movies.findAll()
+        map.controller.setZoom(18.0)
 
-        for (movie in movies) {
+        map.controller.setCenter(
+            GeoPoint(latitude, longitude)
+        )
+    }
 
-            // Skip the movie currently being edited
-            if (movie.id == editingMovieId) {
-                continue
-            }
+    // Displays a previously saved movie location
+    fun showExistingMarker(
+        latitude: Double,
+        longitude: Double,
+        title: String,
+        description: String
+    ) {
 
-            val latitude = movie.latitude
-            val longitude = movie.longitude
+        val marker = Marker(map)
 
-            // Only display movies with a saved location
-            if (latitude != null && longitude != null) {
+        marker.position = GeoPoint(
+            latitude,
+            longitude
+        )
 
-                val marker = Marker(map)
+        marker.title = title
+        marker.snippet = description
 
-                marker.position = GeoPoint(
-                    latitude,
-                    longitude
-                )
+        marker.setAnchor(
+            Marker.ANCHOR_CENTER,
+            Marker.ANCHOR_BOTTOM
+        )
 
-                marker.title = movie.title
-                marker.snippet = movie.description
+        // Saved movie locations use blue markers
+        marker.icon?.let { icon ->
 
-                marker.setAnchor(
-                    Marker.ANCHOR_CENTER,
-                    Marker.ANCHOR_BOTTOM
-                )
+            marker.icon = icon.mutate().apply {
 
-                // Saved movie locations use blue markers
-                marker.icon?.let { icon ->
-                    marker.icon = icon.mutate().apply {
-                        setTint(Color.parseColor("#2196F3"))
-                    }
-                }
-
-                map.overlays.add(marker)
+                setTint(Color.parseColor("#2196F3"))
             }
         }
+
+        map.overlays.add(marker)
 
         map.invalidate()
     }
 
     // Creates or moves the selected location marker
-    private fun setSelectedPoint(point: GeoPoint) {
-
-        selectedPoint = point
+    fun showSelectedMarker(
+        latitude: Double,
+        longitude: Double,
+        title: String
+    ) {
 
         if (selectedMarker == null) {
 
@@ -167,7 +168,9 @@ class MapPickerActivity : AppCompatActivity() {
 
             // The selected location uses a purple marker
             marker.icon?.let { icon ->
+
                 marker.icon = icon.mutate().apply {
+
                     setTint(Color.parseColor("#7856FF"))
                 }
             }
@@ -179,15 +182,33 @@ class MapPickerActivity : AppCompatActivity() {
 
         selectedMarker?.closeInfoWindow()
 
-        selectedMarker?.position = point
+        selectedMarker?.position = GeoPoint(
+            latitude,
+            longitude
+        )
 
-        selectedMarker?.title = movieTitle.ifBlank {
+        selectedMarker?.title = title
+
+        selectedMarker?.snippet =
             "Selected Cinema Location"
-        }
-
-        selectedMarker?.snippet = "Selected Cinema Location"
 
         map.invalidate()
+    }
+
+    // Returns the selected coordinates to the movie form
+    fun returnLocation(
+        latitude: Double,
+        longitude: Double
+    ) {
+
+        val result = Intent()
+
+        result.putExtra("latitude", latitude)
+        result.putExtra("longitude", longitude)
+
+        setResult(Activity.RESULT_OK, result)
+
+        finish()
     }
 
     // Resume the map when the activity becomes visible
