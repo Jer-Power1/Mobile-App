@@ -12,11 +12,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import java.io.IOException
 import java.util.Calendar
-import java.util.Locale
 
 class AddEditActivity : AppCompatActivity() {
+
+    private lateinit var presenter: AddEditPresenter
 
     private lateinit var titleInput: EditText
     private lateinit var descriptionInput: EditText
@@ -24,36 +24,30 @@ class AddEditActivity : AppCompatActivity() {
     private lateinit var imagePreview: ImageView
     private lateinit var selectedLocationText: TextView
 
-    private var selectedImageUri: Uri? = null
-    private var selectedDay: Int? = null
-    private var selectedMonth: Int? = null
-    private var editingId: Long? = null
-
-    // Stores the selected cinema coordinates
-    private var selectedLatitude: Double? = null
-    private var selectedLongitude: Double? = null
-
     // Receives the selected movie poster
     private val imagePicker =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        registerForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri: Uri? ->
 
             if (uri != null) {
 
                 try {
+
                     contentResolver.takePersistableUriPermission(
                         uri,
                         Intent.FLAG_GRANT_READ_URI_PERMISSION
                     )
+
                 } catch (_: SecurityException) {
                     // Some image providers do not allow this
                 }
 
-                selectedImageUri = uri
-                imagePreview.setImageURI(uri)
+                presenter.selectImage(uri.toString())
             }
         }
 
-    // Receives the selected coordinates from the map picker
+    // Receives the selected cinema coordinates
     private val mapPicker =
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -70,17 +64,10 @@ class AddEditActivity : AppCompatActivity() {
                 val longitude =
                     data.getDoubleExtra("longitude", Double.NaN)
 
-                // Check that the returned coordinates are valid
-                if (latitude.isFinite() &&
-                    longitude.isFinite() &&
-                    latitude in -90.0..90.0 &&
-                    longitude in -180.0..180.0
-                ) {
-                    selectedLatitude = latitude
-                    selectedLongitude = longitude
-
-                    updateLocationText()
-                }
+                presenter.selectLocation(
+                    latitude,
+                    longitude
+                )
             }
         }
 
@@ -89,6 +76,7 @@ class AddEditActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_add_edit)
 
+        // Connect the layout elements
         titleInput = findViewById(R.id.titleInput)
         descriptionInput = findViewById(R.id.descriptionInput)
         selectedDateText = findViewById(R.id.selectedDateText)
@@ -110,17 +98,16 @@ class AddEditActivity : AppCompatActivity() {
         val cancelButton =
             findViewById<Button>(R.id.cancelButton)
 
+        // Create the presenter
+        presenter = AddEditPresenter(this)
+
         // Check if an existing movie is being edited
-        editingId = intent.getLongExtra("id", -1L)
+        val movieId = intent.getLongExtra("id", -1L)
             .takeIf { it != -1L }
 
-        if (editingId != null) {
+        presenter.initialise(movieId)
 
-            findViewById<TextView>(R.id.formTitle).text = "Edit Movie"
-
-            loadExistingMovie(editingId!!)
-        }
-
+        // Connect the button events
         datePickerButton.setOnClickListener {
             showDatePicker()
         }
@@ -130,47 +117,47 @@ class AddEditActivity : AppCompatActivity() {
         }
 
         locationButton.setOnClickListener {
-            openMapPicker()
+
+            presenter.openMapPicker(
+                titleInput.text.toString()
+            )
         }
 
         saveButton.setOnClickListener {
-            saveMovie()
+
+            presenter.saveMovie(
+                titleInput.text.toString(),
+                descriptionInput.text.toString()
+            )
         }
 
         cancelButton.setOnClickListener {
-            finish()
+            presenter.cancel()
         }
     }
 
-    // Opens the map with the current movie details
-    private fun openMapPicker() {
+    // Opens the map picker
+    fun launchMapPicker(
+        title: String,
+        movieId: Long,
+        latitude: Double?,
+        longitude: Double?
+    ) {
 
         val mapIntent = Intent(
             this,
             MapPickerActivity::class.java
         )
 
-        val latitude = selectedLatitude
-        val longitude = selectedLongitude
-
-        // Pass the previously selected location to the map
+        // Pass the previously selected cinema location
         if (latitude != null && longitude != null) {
 
             mapIntent.putExtra("latitude", latitude)
             mapIntent.putExtra("longitude", longitude)
         }
 
-        // Pass the movie title to the selected marker
-        mapIntent.putExtra(
-            "movieTitle",
-            titleInput.text.toString().trim()
-        )
-
-        // Pass the movie ID to avoid duplicate markers
-        mapIntent.putExtra(
-            "movieId",
-            editingId ?: -1L
-        )
+        mapIntent.putExtra("movieTitle", title)
+        mapIntent.putExtra("movieId", movieId)
 
         mapPicker.launch(mapIntent)
     }
@@ -183,19 +170,21 @@ class AddEditActivity : AppCompatActivity() {
         val year = calendar.get(Calendar.YEAR)
 
         val month =
-            (selectedMonth ?: (calendar.get(Calendar.MONTH) + 1)) - 1
+            (presenter.selectedMonth
+                ?: (calendar.get(Calendar.MONTH) + 1)) - 1
 
         val day =
-            selectedDay ?: calendar.get(Calendar.DAY_OF_MONTH)
+            presenter.selectedDay
+                ?: calendar.get(Calendar.DAY_OF_MONTH)
 
         val datePicker = DatePickerDialog(
             this,
             { _, _, selectedMonthIndex, selectedDayOfMonth ->
 
-                selectedDay = selectedDayOfMonth
-                selectedMonth = selectedMonthIndex + 1
-
-                updateDateText()
+                presenter.selectDate(
+                    selectedDayOfMonth,
+                    selectedMonthIndex + 1
+                )
             },
             year,
             month,
@@ -205,96 +194,52 @@ class AddEditActivity : AppCompatActivity() {
         datePicker.show()
     }
 
+    // Displays the edit screen heading
+    fun showEditMode() {
+
+        findViewById<TextView>(R.id.formTitle).text =
+            "Edit Movie"
+    }
+
+    // Displays the existing movie details
+    fun showMovieDetails(
+        title: String,
+        description: String
+    ) {
+
+        titleInput.setText(title)
+        descriptionInput.setText(description)
+    }
+
     // Displays the selected release date
-    private fun updateDateText() {
-
-        val day = selectedDay
-        val month = selectedMonth
-
-        if (day != null && month != null) {
-
-            val monthNames = listOf(
-                "January",
-                "February",
-                "March",
-                "April",
-                "May",
-                "June",
-                "July",
-                "August",
-                "September",
-                "October",
-                "November",
-                "December"
-            )
-
-            selectedDateText.text =
-                "$day ${monthNames[month - 1]}"
-        }
+    fun showReleaseDate(date: String) {
+        selectedDateText.text = date
     }
 
-    // Displays the selected cinema coordinates
-    private fun updateLocationText() {
-
-        val latitude = selectedLatitude
-        val longitude = selectedLongitude
-
-        if (latitude != null && longitude != null) {
-
-            selectedLocationText.text = String.format(
-                Locale.US,
-                "Latitude: %.5f\nLongitude: %.5f",
-                latitude,
-                longitude
-            )
-
-        } else {
-
-            selectedLocationText.text =
-                "No cinema location selected"
-        }
+    // Displays the selected cinema location
+    fun showLocation(location: String) {
+        selectedLocationText.text = location
     }
 
-    // Loads the details of an existing movie
-    private fun loadExistingMovie(id: Long) {
+    // Displays the selected movie poster
+    fun showMovieImage(imageUri: String?) {
 
-        val movie = AppData.movies.findOne(id)
+        imagePreview.setImageDrawable(null)
 
-        if (movie == null) {
+        if (!imageUri.isNullOrBlank()) {
 
-            Toast.makeText(
-                this,
-                "Movie not found",
-                Toast.LENGTH_SHORT
-            ).show()
+            try {
 
-            finish()
-            return
+                imagePreview.setImageURI(
+                    Uri.parse(imageUri)
+                )
+
+            } catch (_: Exception) {
+                // Use the placeholder if the image is unavailable
+            }
         }
 
-        titleInput.setText(movie.title)
-        descriptionInput.setText(movie.description)
-
-        selectedDay = movie.releaseDay.toInt()
-        selectedMonth = movie.releaseMonth.toInt()
-
-        updateDateText()
-
-        // Restore the saved cinema location
-        selectedLatitude = movie.latitude
-        selectedLongitude = movie.longitude
-
-        updateLocationText()
-
-        selectedImageUri = movie.imageUri?.let {
-            Uri.parse(it)
-        }
-
-        if (selectedImageUri != null) {
-
-            imagePreview.setImageURI(selectedImageUri)
-
-        } else {
+        if (imagePreview.drawable == null) {
 
             imagePreview.setImageResource(
                 android.R.drawable.ic_menu_gallery
@@ -302,87 +247,32 @@ class AddEditActivity : AppCompatActivity() {
         }
     }
 
-    // Validates and saves the movie
-    private fun saveMovie() {
+    // Displays a title validation error
+    fun showTitleError(message: String) {
+        titleInput.error = message
+    }
 
-        val title = titleInput.text.toString().trim()
+    // Displays a message to the user
+    fun showMessage(
+        message: String,
+        longDuration: Boolean = false
+    ) {
 
-        val description =
-            descriptionInput.text.toString().trim()
-
-        if (title.isEmpty()) {
-
-            titleInput.error = "Title is required"
-            return
+        val duration = if (longDuration) {
+            Toast.LENGTH_LONG
+        } else {
+            Toast.LENGTH_SHORT
         }
 
-        val day = selectedDay
-        val month = selectedMonth
+        Toast.makeText(
+            this,
+            message,
+            duration
+        ).show()
+    }
 
-        if (day == null || month == null) {
-
-            Toast.makeText(
-                this,
-                "Please select a release date",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            return
-        }
-
-        // Save all movie details including the cinema location
-        val movie = Movie(
-            id = editingId ?: 0L,
-            title = title,
-            description = description,
-            releaseDay = day.toDouble(),
-            releaseMonth = month.toDouble(),
-            imageUri = selectedImageUri?.toString(),
-            latitude = selectedLatitude,
-            longitude = selectedLongitude
-        )
-
-        try {
-
-            if (editingId == null) {
-
-                AppData.movies.create(movie)
-
-                Toast.makeText(
-                    this,
-                    "Movie created",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } else {
-
-                AppData.movies.update(movie)
-
-                Toast.makeText(
-                    this,
-                    "Movie updated",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-
-            finish()
-
-        } catch (e: IllegalArgumentException) {
-
-            Toast.makeText(
-                this,
-                e.message ?: "Invalid movie details",
-                Toast.LENGTH_SHORT
-            ).show()
-
-        } catch (e: IOException) {
-
-            // Keep the form open if saving fails
-            Toast.makeText(
-                this,
-                e.message ?: "Unable to save movie",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+    // Closes the add or edit screen
+    fun closeScreen() {
+        finish()
     }
 }
