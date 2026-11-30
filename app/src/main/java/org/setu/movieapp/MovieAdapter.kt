@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import org.setu.movieapp.models.Movie
 
 // Connects the movie list to the RecyclerView
 class MovieAdapter(

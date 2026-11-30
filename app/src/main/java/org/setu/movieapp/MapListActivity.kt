@@ -19,6 +19,7 @@ import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import org.setu.movieapp.models.Movie
 import timber.log.Timber
 
 class MapListActivity : AppCompatActivity() {

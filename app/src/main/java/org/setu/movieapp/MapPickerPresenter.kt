@@ -1,6 +1,9 @@
 
 package org.setu.movieapp
 
+import org.setu.movieapp.main.AppData
+import org.setu.movieapp.models.MovieList
+
 class MapPickerPresenter(
     private val view: MapPickerActivity,
     private val movies: MovieList = AppData.movies

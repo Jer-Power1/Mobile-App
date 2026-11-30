@@ -1,6 +1,9 @@
 
 package org.setu.movieapp
 
+import org.setu.movieapp.main.AppData
+import org.setu.movieapp.models.Movie
+import org.setu.movieapp.models.MovieList
 import timber.log.Timber
 
 class MapListPresenter(

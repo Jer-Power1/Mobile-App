@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.main
 
 import android.app.Application
 import android.widget.Toast

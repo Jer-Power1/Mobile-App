@@ -1,5 +1,4 @@
-
-package org.setu.movieapp
+package org.setu.movieapp.models
 
 // Stores the details for each movie
 data class Movie(
