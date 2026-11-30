@@ -14,31 +14,28 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import timber.log.Timber
-import java.io.IOException
 
 class MovieListActivity : AppCompatActivity(), OnMovieListener {
 
+    private lateinit var presenter: MovieListPresenter
+
     private lateinit var adapter: MovieAdapter
     private lateinit var monthSpinner: Spinner
-
-    private val months = listOf(
-        "All Months",
-        "January", "February", "March", "April",
-        "May", "June", "July", "August",
-        "September", "October", "November", "December"
-    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_movie_list)
 
+        // Create the presenter
+        presenter = MovieListPresenter(this)
+
+        // Set up the RecyclerView
         val recyclerView =
             findViewById<RecyclerView>(R.id.moviesRecyclerView)
 
         adapter = MovieAdapter(
-            movies = AppData.movies.findAll(),
+            movies = emptyList(),
             listener = this
         )
 
@@ -51,15 +48,25 @@ class MovieListActivity : AppCompatActivity(), OnMovieListener {
         val spinnerAdapter = object : ArrayAdapter<String>(
             this,
             android.R.layout.simple_spinner_item,
-            months
+            presenter.months
         ) {
+
             override fun getView(
                 position: Int,
                 convertView: View?,
                 parent: android.view.ViewGroup
             ): View {
-                val view = super.getView(position, convertView, parent)
-                (view as TextView).setTextColor(android.graphics.Color.WHITE)
+
+                val view = super.getView(
+                    position,
+                    convertView,
+                    parent
+                )
+
+                (view as TextView).setTextColor(
+                    android.graphics.Color.WHITE
+                )
+
                 return view
             }
         }
@@ -70,6 +77,7 @@ class MovieListActivity : AppCompatActivity(), OnMovieListener {
 
         monthSpinner.adapter = spinnerAdapter
 
+        // Send month selection events to the presenter
         monthSpinner.onItemSelectedListener =
             object : AdapterView.OnItemSelectedListener {
 
@@ -79,95 +87,118 @@ class MovieListActivity : AppCompatActivity(), OnMovieListener {
                     position: Int,
                     id: Long
                 ) {
-                    filterMovies(position)
+
+                    presenter.selectMonth(position)
                 }
 
-                override fun onNothingSelected(parent: AdapterView<*>?) {
-                    filterMovies(0)
+                override fun onNothingSelected(
+                    parent: AdapterView<*>?
+                ) {
+
+                    presenter.selectMonth(0)
                 }
             }
 
         val returnButton =
             findViewById<Button>(R.id.returnButton)
 
+        // Return to the main menu
         returnButton.setOnClickListener {
-            finish()
+            presenter.returnToMenu()
         }
 
-        // Inform the user if saved movies could not be loaded
-        AppData.movies.loadError?.let { message ->
-
-            AlertDialog.Builder(this)
-                .setTitle("Storage Error")
-                .setMessage(
-                    "$message Your saved file has not been overwritten."
-                )
-                .setPositiveButton("OK", null)
-                .show()
-        }
+        // Load the saved movies
+        presenter.initialise()
     }
 
-    private fun filterMovies(selectedMonth: Int) {
-        val allMovies = AppData.movies.findAll()
+    // Displays movies in the RecyclerView
+    fun showMovies(movies: List<Movie>) {
 
-        val filteredMovies = if (selectedMonth == 0) {
-            allMovies
-        } else {
-            allMovies.filter {
-                it.releaseMonth.toInt() == selectedMonth
-            }
-        }
-
-        adapter.updateMovies(filteredMovies)
-
-        Timber.i("Filtering movies by: ${months[selectedMonth]}")
+        adapter.updateMovies(movies)
     }
 
+    // Sends movie selection events to the presenter
     override fun onMovieClick(movie: Movie) {
-        Timber.i("Editing movie: ${movie.title}")
 
-        val intent = Intent(this, AddEditActivity::class.java)
-        intent.putExtra("id", movie.id)
-        startActivity(intent)
+        presenter.editMovie(movie)
     }
 
+    // Sends long press events to the presenter
     override fun onMovieLongClick(movie: Movie): Boolean {
 
-        AlertDialog.Builder(this)
-            .setTitle("Delete Movie")
-            .setMessage("Are you sure you want to delete ${movie.title}?")
-            .setPositiveButton("Delete") { _, _ ->
-
-                Timber.i("Deleting movie: ${movie.title}")
-
-                try {
-
-                    AppData.movies.delete(movie.id)
-
-                    // Keep the selected month filter active
-                    filterMovies(monthSpinner.selectedItemPosition)
-
-                } catch (e: IOException) {
-
-                    // Inform the user if deletion could not be saved
-                    Toast.makeText(
-                        this,
-                        e.message ?: "Unable to delete movie",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        presenter.requestDelete(movie)
 
         return true
     }
 
+    // Opens the existing movie editing screen
+    fun openEditMovie(movieId: Long) {
+
+        val intent = Intent(
+            this,
+            AddEditActivity::class.java
+        )
+
+        intent.putExtra("id", movieId)
+
+        startActivity(intent)
+    }
+
+    // Displays the movie deletion confirmation
+    fun showDeleteConfirmation(movie: Movie) {
+
+        AlertDialog.Builder(this)
+            .setTitle("Delete Movie")
+            .setMessage(
+                "Are you sure you want to delete ${movie.title}?"
+            )
+            .setPositiveButton("Delete") { _, _ ->
+
+                presenter.deleteMovie(movie)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    // Displays an error if saved movies could not be loaded
+    fun showStorageError(message: String) {
+
+        AlertDialog.Builder(this)
+            .setTitle("Storage Error")
+            .setMessage(
+                "$message Your saved file has not been overwritten."
+            )
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
+    // Displays a message to the user
+    fun showMessage(message: String) {
+
+        Toast.makeText(
+            this,
+            message,
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    // Closes the movie list screen
+    fun closeScreen() {
+        finish()
+    }
+
+    // Refreshes the list after returning from editing
     override fun onResume() {
         super.onResume()
 
-        if (::adapter.isInitialized && ::monthSpinner.isInitialized) {
-            filterMovies(monthSpinner.selectedItemPosition)
+        if (::presenter.isInitialized &&
+            ::adapter.isInitialized &&
+            ::monthSpinner.isInitialized
+        ) {
+
+            presenter.selectMonth(
+                monthSpinner.selectedItemPosition
+            )
         }
     }
 }
