@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- Purple circular background -->
+    <path
+        android:fillColor="#7856FF"
+        android:pathData="M144,56 A88,88 0,1 1,144 232 A88,88 0,1 1,144 56 Z" />
+
+    <!-- Cinema clapperboard body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M92,130 L196,130 L196,190 Q196,196 190,196 L98,196 Q92,196 92,190 Z" />
+
+    <!-- Top of the clapperboard -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M88,108 L188,84 L194,108 L94,132 Z" />
+
+    <!-- Clapperboard stripes -->
+    <path
+        android:fillColor="#7856FF"
+        android:pathData="M108,103 L120,100 L137,121 L125,124 Z M143,95 L155,92 L172,113 L160,116 Z" />
+
+    <!-- Play symbol -->
+    <path
+        android:fillColor="#7856FF"
+        android:pathData="M132,145 L132,181 L164,163 Z" />
+
+</vector>

@@ -1,4 +1,3 @@
-
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -40,6 +39,9 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+
+    // Android splash screen library
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     implementation("com.jakewharton.timber:timber:5.0.1")
 

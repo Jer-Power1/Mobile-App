@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Allows the app to load OpenStreetMap data -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -16,36 +15,32 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MovieApp">
 
-        <!-- Cinema location picker screen -->
         <activity
             android:name=".views.mappicker.MapPickerView"
             android:exported="false" />
 
-        <!-- Add and edit movie screen -->
         <activity
             android:name=".views.addedit.AddEditView"
             android:exported="false" />
 
-        <!-- Movie list screen -->
         <activity
             android:name=".views.movielist.MovieListView"
             android:exported="false" />
 
-        <!-- Main menu screen -->
+        <!-- Main screen uses the splash screen theme on startup -->
         <activity
             android:name=".views.home.MainActivity"
             android:exported="true"
+            android:theme="@style/Theme.MovieApp.Starting"
             android:windowSoftInputMode="adjustResize">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
         </activity>
 
-        <!-- Cinema map screen -->
         <activity
             android:name=".views.maplist.MapListView"
             android:exported="false"
