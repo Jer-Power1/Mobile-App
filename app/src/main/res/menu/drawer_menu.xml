@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/nav_home"
+            android:icon="@android:drawable/ic_menu_view"
+            android:title="Home" />
+
+        <item
+            android:id="@+id/nav_movies"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="My Movies" />
+
+        <item
+            android:id="@+id/nav_add_movie"
+            android:icon="@android:drawable/ic_input_add"
+            android:title="Add Movie" />
+
+        <item
+            android:id="@+id/nav_cinema_map"
+            android:icon="@android:drawable/ic_dialog_map"
+            android:title="Cinema Map" />
+
+    </group>
+
+</menu>
