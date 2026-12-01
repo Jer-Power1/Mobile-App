@@ -1,6 +1,7 @@
 package org.setu.movieapp.views.home
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.OnBackPressedCallback
@@ -8,6 +9,9 @@ import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.navigation.NavigationView
@@ -33,6 +37,9 @@ class MainActivity : AppCompatActivity() {
         drawerLayout = findViewById(R.id.drawerLayout)
         navigationView = findViewById(R.id.navigationView)
 
+        // Keep content clear of the system bars
+        configureSystemBars()
+
         val toolbar = findViewById<MaterialToolbar>(R.id.mainToolbar)
 
         setSupportActionBar(toolbar)
@@ -49,7 +56,18 @@ class MainActivity : AppCompatActivity() {
         drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
 
-        toggle.drawerArrowDrawable.color = android.graphics.Color.WHITE
+        toggle.drawerArrowDrawable.color = Color.WHITE
+
+        // Apply the navigation drawer colours
+        navigationView.itemTextColor =
+            getColorStateList(R.color.drawer_item_text)
+
+        navigationView.itemIconTintList =
+            getColorStateList(R.color.drawer_item_icon)
+
+        navigationView.setItemBackgroundResource(
+            R.drawable.drawer_item_background
+        )
 
         // Handle navigation drawer selections
         navigationView.setNavigationItemSelectedListener { item ->
@@ -97,17 +115,56 @@ class MainActivity : AppCompatActivity() {
             object : OnBackPressedCallback(true) {
 
                 override fun handleOnBackPressed() {
-                    if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    if (drawerLayout.isDrawerVisible(GravityCompat.START)) {
                         drawerLayout.closeDrawer(GravityCompat.START)
                     } else {
                         isEnabled = false
-                        onBackPressedDispatcher.onBackPressed()
+
+                        try {
+                            onBackPressedDispatcher.onBackPressed()
+                        } finally {
+                            isEnabled = true
+                        }
                     }
                 }
             }
         )
 
         Timber.i("Movie App started")
+    }
+
+    // Add spacing for the status bar and navigation bar
+    private fun configureSystemBars() {
+
+        drawerLayout.setBackgroundColor(Color.parseColor("#0F1020"))
+
+        ViewCompat.setOnApplyWindowInsetsListener(drawerLayout) { view, insets ->
+
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                        WindowInsetsCompat.Type.displayCutout()
+            )
+
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+
+            WindowInsetsCompat.CONSUMED
+        }
+
+        // Use light system bar icons on the dark background
+        val controller = WindowInsetsControllerCompat(
+            window,
+            window.decorView
+        )
+
+        controller.isAppearanceLightStatusBars = false
+        controller.isAppearanceLightNavigationBars = false
+
+        ViewCompat.requestApplyInsets(drawerLayout)
     }
 
     override fun onResume() {
