@@ -7,13 +7,13 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.LocationManager
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.widget.Button
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
-import androidx.core.os.CancellationSignal
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -82,7 +82,7 @@ class MapPickerView : AppCompatActivity() {
                 p: GeoPoint
             ): Boolean {
 
-                locationRequest?.cancel()
+                cancelLocationRequest()
 
                 presenter.selectLocation(
                     p.latitude,
@@ -96,7 +96,7 @@ class MapPickerView : AppCompatActivity() {
                 p: GeoPoint
             ): Boolean {
 
-                locationRequest?.cancel()
+                cancelLocationRequest()
 
                 presenter.selectLocation(
                     p.latitude,
@@ -123,14 +123,14 @@ class MapPickerView : AppCompatActivity() {
         val currentLocationButton =
             findViewById<Button>(R.id.currentLocationButton)
 
-        // Request the current device location
+        // Send the button event to the presenter
         currentLocationButton.setOnClickListener {
-            requestCurrentLocation()
+            presenter.doCurrentLocation()
         }
 
         // Confirm the selected cinema location
         confirmButton.setOnClickListener {
-            locationRequest?.cancel()
+            cancelLocationRequest()
             presenter.confirmLocation()
         }
     }
@@ -153,7 +153,7 @@ class MapPickerView : AppCompatActivity() {
     }
 
     // Requests permission if it has not already been granted
-    private fun requestCurrentLocation() {
+    fun requestCurrentLocation() {
 
         if (hasLocationPermission()) {
             getCurrentLocation()
@@ -183,6 +183,8 @@ class MapPickerView : AppCompatActivity() {
             Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
 
+        cancelLocationRequest()
+
         // Choose an available location provider
         val provider = when {
 
@@ -196,13 +198,10 @@ class MapPickerView : AppCompatActivity() {
             ) -> LocationManager.NETWORK_PROVIDER
 
             else -> {
-                showMessage("Location is unavailable")
+                presenter.locationUnavailable()
                 return
             }
         }
-
-        // Cancel any previous location request
-        locationRequest?.cancel()
 
         val cancellationSignal = CancellationSignal()
         locationRequest = cancellationSignal
@@ -224,36 +223,38 @@ class MapPickerView : AppCompatActivity() {
 
                     locationRequest = null
 
+                    // Pass the location result to the presenter
                     if (location != null) {
 
-                        presenter.selectLocation(
-                            location.latitude,
-                            location.longitude
-                        )
-
-                        centreMap(
+                        presenter.selectCurrentLocation(
                             location.latitude,
                             location.longitude
                         )
 
                     } else {
-                        showMessage("Unable to find your location")
+                        presenter.locationUnavailable()
                     }
                 }
             }
 
         } catch (e: SecurityException) {
-            locationRequest = null
+            cancelLocationRequest()
             showMessage("Location permission is required")
 
         } catch (e: IllegalArgumentException) {
-            locationRequest = null
-            showMessage("Location provider is unavailable")
+            cancelLocationRequest()
+            presenter.locationUnavailable()
         }
     }
 
+    // Cancels an unfinished location request
+    private fun cancelLocationRequest() {
+        locationRequest?.cancel()
+        locationRequest = null
+    }
+
     // Displays a short message to the user
-    private fun showMessage(message: String) {
+    fun showMessage(message: String) {
         Toast.makeText(
             this,
             message,
@@ -380,8 +381,7 @@ class MapPickerView : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
 
-        locationRequest?.cancel()
-        locationRequest = null
+        cancelLocationRequest()
 
         map.onPause()
     }
@@ -389,7 +389,7 @@ class MapPickerView : AppCompatActivity() {
     // Release map resources when closing the activity
     override fun onDestroy() {
 
-        locationRequest?.cancel()
+        cancelLocationRequest()
 
         map.onDetach()
 

@@ -28,7 +28,6 @@ class MapPickerPresenter(
 
         // Use the previously selected location if valid
         if (isValidLocation(latitude, longitude)) {
-
             selectedLatitude = latitude
             selectedLongitude = longitude
         }
@@ -109,6 +108,36 @@ class MapPickerPresenter(
             selectedLatitude,
             selectedLongitude,
             markerTitle
+        )
+    }
+
+    // Requests the current device location
+    fun doCurrentLocation() {
+        view.requestCurrentLocation()
+    }
+
+    // Selects the current device location
+    fun selectCurrentLocation(
+        latitude: Double,
+        longitude: Double
+    ) {
+
+        if (!isValidLocation(latitude, longitude)) {
+            view.showMessage("Invalid device location")
+            return
+        }
+
+        selectLocation(latitude, longitude)
+
+        view.centreMap(latitude, longitude)
+
+        view.showMessage("Current location selected")
+    }
+
+    // Handles an unsuccessful location request
+    fun locationUnavailable() {
+        view.showMessage(
+            "Unable to find your location. Please select it manually."
         )
     }
 
