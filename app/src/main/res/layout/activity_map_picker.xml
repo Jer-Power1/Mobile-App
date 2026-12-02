@@ -22,7 +22,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Tap the map to select a cinema location"
+        android:text="Tap the map or use your current location"
         android:textColor="#A6A6BC"
         android:textSize="14sp"
         android:layout_marginBottom="16dp" />
@@ -38,11 +38,22 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="© OpenStreetMap contributors"
+        android:text="&#169; OpenStreetMap contributors"
         android:textColor="#A6A6BC"
         android:textSize="12sp"
         android:gravity="end"
         android:layout_marginTop="4dp" />
+
+    <!-- Selects the current device location -->
+    <Button
+        android:id="@+id/currentLocationButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="USE MY LOCATION"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#292A45"
+        android:layout_marginTop="12dp" />
 
     <!-- Confirms the selected location -->
     <Button
@@ -53,7 +64,7 @@
         android:textColor="#FFFFFF"
         android:textStyle="bold"
         android:backgroundTint="#7856FF"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="12dp" />
 
 </LinearLayout>
