@@ -2,7 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Internet access for OpenStreetMap -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Permissions for accessing the device location -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:name=".main.MovieApplication"
@@ -27,7 +32,6 @@
             android:name=".views.movielist.MovieListView"
             android:exported="false" />
 
-        <!-- Main screen uses the splash screen theme on startup -->
         <activity
             android:name=".views.home.MainActivity"
             android:exported="true"
