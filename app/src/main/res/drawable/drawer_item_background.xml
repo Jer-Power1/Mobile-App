@@ -4,7 +4,7 @@
     <!-- Selected navigation item -->
     <item android:state_checked="true">
         <shape android:shape="rectangle">
-            <solid android:color="#7856FF" />
+            <solid android:color="@color/app_primary" />
             <corners android:radius="24dp" />
         </shape>
     </item>
@@ -12,7 +12,7 @@
     <!-- Pressed navigation item -->
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#393052" />
+            <solid android:color="@color/app_pressed" />
             <corners android:radius="24dp" />
         </shape>
     </item>
@@ -20,7 +20,7 @@
     <!-- Default navigation item -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#00000000" />
+            <solid android:color="@android:color/transparent" />
         </shape>
     </item>
 

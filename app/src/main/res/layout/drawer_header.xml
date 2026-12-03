@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="180dp"
-    android:background="#7856FF"
+    android:background="@color/app_primary"
     android:gravity="bottom"
     android:orientation="vertical"
     android:padding="20dp">
@@ -18,7 +18,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="MOVIE VAULT"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/app_on_primary"
         android:textSize="24sp"
         android:textStyle="bold" />
 
@@ -27,7 +27,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="Your personal movie collection"
-        android:textColor="#E4DEFF"
+        android:textColor="@color/app_on_primary"
         android:textSize="14sp" />
 
 </LinearLayout>

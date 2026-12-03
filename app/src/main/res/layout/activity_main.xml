@@ -12,7 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#0F1020"
+        android:background="@color/app_background"
         android:orientation="vertical">
 
         <!-- Navigation toolbar -->
@@ -20,11 +20,11 @@
             android:id="@+id/mainToolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="#1C1D32"
+            android:background="@color/app_surface"
             app:title="Movie Vault"
-            app:titleTextColor="#FFFFFF" />
+            app:titleTextColor="@color/app_text" />
 
-        <!-- Existing home screen content -->
+        <!-- Home screen content -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
-                android:text="🎬"
+                android:text="&#127916;"
                 android:textSize="64sp" />
 
             <TextView
@@ -46,7 +46,7 @@
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.08"
                 android:text="MOVIE VAULT"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/app_text"
                 android:textSize="34sp"
                 android:textStyle="bold" />
 
@@ -56,7 +56,7 @@
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="48dp"
                 android:text="Your personal movie collection"
-                android:textColor="#A6A6BC"
+                android:textColor="@color/app_secondary_text"
                 android:textSize="16sp" />
 
             <Button
@@ -64,9 +64,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginBottom="16dp"
-                android:backgroundTint="#7856FF"
+                android:backgroundTint="@color/app_primary"
                 android:text="EXPLORE MY MOVIES"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/app_on_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -75,9 +75,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginBottom="16dp"
-                android:backgroundTint="#292A45"
+                android:backgroundTint="@color/app_secondary_button"
                 android:text="+ ADD A MOVIE"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/app_secondary_button_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -85,9 +85,9 @@
                 android:id="@+id/viewCinemaMapButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:backgroundTint="#292A45"
+                android:backgroundTint="@color/app_secondary_button"
                 android:text="VIEW CINEMA MAP"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/app_secondary_button_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -101,10 +101,10 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="#1C1D32"
+        android:background="@color/app_surface"
         app:headerLayout="@layout/drawer_header"
-        app:itemIconTint="#B5A4FF"
-        app:itemTextColor="#FFFFFF"
+        app:itemIconTint="@color/drawer_item_icon"
+        app:itemTextColor="@color/drawer_item_text"
         app:menu="@menu/drawer_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

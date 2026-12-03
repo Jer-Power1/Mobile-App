@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dark theme colours -->
+    <color name="app_background">#0F1020</color>
+    <color name="app_surface">#1C1D32</color>
+    <color name="app_primary">#7856FF</color>
+    <color name="app_text">#FFFFFF</color>
+    <color name="app_secondary_text">#A6A6BC</color>
+    <color name="app_accent">#B5A4FF</color>
+    <color name="app_secondary_button">#292A45</color>
+    <color name="app_secondary_button_text">#FFFFFF</color>
+    <color name="app_border">#393952</color>
+    <color name="app_pressed">#393052</color>
+    <color name="app_error">#FFB4AB</color>
+
+</resources>

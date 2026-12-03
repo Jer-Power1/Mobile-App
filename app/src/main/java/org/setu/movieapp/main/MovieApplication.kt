@@ -2,22 +2,28 @@ package org.setu.movieapp.main
 
 import android.app.Application
 import android.widget.Toast
+import org.setu.movieapp.helpers.ThemePreferences
 import timber.log.Timber
 
 class MovieApplication : Application() {
 
     override fun onCreate() {
+
         super.onCreate()
 
-        // Set up Timber logging
+        // Initialise Timber logging
         if (Timber.treeCount == 0) {
+
             Timber.plant(Timber.DebugTree())
         }
 
-        // Load saved movies when the application starts
+        // Restore the saved application theme
+        ThemePreferences.applyTheme(this)
+
+        // Initialise the movie data
         AppData.initialize(this)
 
-        // Inform the user if saved data could not be loaded
+        // Display any storage errors
         AppData.movies.loadError?.let { message ->
 
             Toast.makeText(

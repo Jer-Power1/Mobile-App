@@ -1,7 +1,6 @@
 package org.setu.movieapp.views.movielist
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +26,7 @@ class MovieListView : AppCompatActivity(), OnMovieListener {
     private lateinit var monthSpinner: Spinner
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_movie_list)
@@ -67,8 +67,9 @@ class MovieListView : AppCompatActivity(), OnMovieListener {
                     parent
                 )
 
+                // Match the spinner text to the current theme
                 (view as TextView).setTextColor(
-                    Color.WHITE
+                    this@MovieListView.getColor(R.color.app_text)
                 )
 
                 return view
@@ -188,11 +189,13 @@ class MovieListView : AppCompatActivity(), OnMovieListener {
 
     // Closes the movie list screen
     fun closeScreen() {
+
         finish()
     }
 
     // Refreshes the list after returning from editing
     override fun onResume() {
+
         super.onResume()
 
         if (::presenter.isInitialized &&
