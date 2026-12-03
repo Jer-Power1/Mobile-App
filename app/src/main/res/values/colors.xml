@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Standard colours -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Light theme colours -->
+    <color name="app_background">#F5F3FA</color>
+    <color name="app_surface">#FFFFFF</color>
+    <color name="app_primary">#6746D5</color>
+    <color name="app_text">#222238</color>
+    <color name="app_secondary_text">#626278</color>
+    <color name="app_accent">#6746D5</color>
+    <color name="app_secondary_button">#E5DFF5</color>
+    <color name="app_secondary_button_text">#222238</color>
+    <color name="app_border">#D5D0E0</color>
+    <color name="app_pressed">#DDD4F5</color>
+
+    <!-- Colours shared by both themes -->
+    <color name="app_on_primary">#FFFFFF</color>
+    <color name="app_error">#B3261E</color>
+
 </resources>
