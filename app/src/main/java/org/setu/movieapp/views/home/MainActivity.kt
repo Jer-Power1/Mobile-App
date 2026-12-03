@@ -7,7 +7,6 @@ import android.widget.Button
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -18,6 +17,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.switchmaterial.SwitchMaterial
 import org.setu.movieapp.R
+import org.setu.movieapp.helpers.ThemePreferences
 import org.setu.movieapp.views.addedit.AddEditView
 import org.setu.movieapp.views.maplist.MapListView
 import org.setu.movieapp.views.movielist.MovieListView
@@ -177,26 +177,18 @@ class MainActivity : AppCompatActivity() {
                 .findItem(R.id.nav_dark_mode)
                 .actionView as SwitchMaterial
 
-        // Display the current theme setting
-        themeSwitch.isChecked = isDarkMode()
+        // Display the saved theme preference
+        themeSwitch.isChecked =
+            ThemePreferences.isDarkMode(this)
 
-        // Change the application theme
+        // Save and apply the selected theme
         themeSwitch.setOnCheckedChangeListener { _, isChecked ->
 
             drawerLayout.closeDrawer(GravityCompat.START)
 
-            val nightMode = if (isChecked) {
-
-                AppCompatDelegate.MODE_NIGHT_YES
-
-            } else {
-
-                AppCompatDelegate.MODE_NIGHT_NO
-            }
-
             Timber.i("Dark mode enabled: $isChecked")
 
-            AppCompatDelegate.setDefaultNightMode(nightMode)
+            ThemePreferences.saveTheme(this, isChecked)
         }
     }
 
