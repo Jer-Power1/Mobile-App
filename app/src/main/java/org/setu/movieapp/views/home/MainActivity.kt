@@ -7,6 +7,7 @@ import android.widget.Button
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -15,6 +16,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.navigation.NavigationView
+import com.google.android.material.switchmaterial.SwitchMaterial
 import org.setu.movieapp.R
 import org.setu.movieapp.views.addedit.AddEditView
 import org.setu.movieapp.views.maplist.MapListView
@@ -72,31 +74,46 @@ class MainActivity : AppCompatActivity() {
             R.drawable.drawer_item_background
         )
 
+        // Set up the dark mode switch
+        configureThemeSwitch()
+
         // Handle navigation drawer selections
         navigationView.setNavigationItemSelectedListener { item ->
 
-            drawerLayout.closeDrawer(GravityCompat.START)
+            if (item.itemId == R.id.nav_dark_mode) {
 
-            when (item.itemId) {
+                val themeSwitch =
+                    item.actionView as SwitchMaterial
 
-                R.id.nav_home -> true
+                themeSwitch.isChecked = !themeSwitch.isChecked
 
-                R.id.nav_movies -> {
-                    openMovieList()
-                    true
+                true
+
+            } else {
+
+                drawerLayout.closeDrawer(GravityCompat.START)
+
+                when (item.itemId) {
+
+                    R.id.nav_home -> true
+
+                    R.id.nav_movies -> {
+                        openMovieList()
+                        true
+                    }
+
+                    R.id.nav_add_movie -> {
+                        openAddMovie()
+                        true
+                    }
+
+                    R.id.nav_cinema_map -> {
+                        openCinemaMap()
+                        true
+                    }
+
+                    else -> false
                 }
-
-                R.id.nav_add_movie -> {
-                    openAddMovie()
-                    true
-                }
-
-                R.id.nav_cinema_map -> {
-                    openCinemaMap()
-                    true
-                }
-
-                else -> false
             }
         }
 
@@ -144,6 +161,45 @@ class MainActivity : AppCompatActivity() {
         Timber.i("Movie App started")
     }
 
+    // Check whether dark mode is active
+    private fun isDarkMode(): Boolean {
+
+        return (resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+    }
+
+    // Set up the dark mode switch
+    private fun configureThemeSwitch() {
+
+        val themeSwitch =
+            navigationView.menu
+                .findItem(R.id.nav_dark_mode)
+                .actionView as SwitchMaterial
+
+        // Display the current theme setting
+        themeSwitch.isChecked = isDarkMode()
+
+        // Change the application theme
+        themeSwitch.setOnCheckedChangeListener { _, isChecked ->
+
+            drawerLayout.closeDrawer(GravityCompat.START)
+
+            val nightMode = if (isChecked) {
+
+                AppCompatDelegate.MODE_NIGHT_YES
+
+            } else {
+
+                AppCompatDelegate.MODE_NIGHT_NO
+            }
+
+            Timber.i("Dark mode enabled: $isChecked")
+
+            AppCompatDelegate.setDefaultNightMode(nightMode)
+        }
+    }
+
     // Add spacing for the status bar and navigation bar
     private fun configureSystemBars() {
 
@@ -170,20 +226,14 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        // Check whether dark mode is active
-        val isDarkMode =
-            (resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) ==
-                    Configuration.UI_MODE_NIGHT_YES
-
         // Match the system bar icons to the current theme
         val controller = WindowInsetsControllerCompat(
             window,
             window.decorView
         )
 
-        controller.isAppearanceLightStatusBars = !isDarkMode
-        controller.isAppearanceLightNavigationBars = !isDarkMode
+        controller.isAppearanceLightStatusBars = !isDarkMode()
+        controller.isAppearanceLightNavigationBars = !isDarkMode()
 
         ViewCompat.requestApplyInsets(drawerLayout)
     }
