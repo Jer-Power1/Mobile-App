@@ -1,7 +1,7 @@
 package org.setu.movieapp.views.home
 
 import android.content.Intent
-import android.graphics.Color
+import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.OnBackPressedCallback
@@ -40,7 +40,8 @@ class MainActivity : AppCompatActivity() {
         // Keep content clear of the system bars
         configureSystemBars()
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.mainToolbar)
+        val toolbar =
+            findViewById<MaterialToolbar>(R.id.mainToolbar)
 
         setSupportActionBar(toolbar)
 
@@ -56,7 +57,9 @@ class MainActivity : AppCompatActivity() {
         drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
 
-        toggle.drawerArrowDrawable.color = Color.WHITE
+        // Match the hamburger icon to the current theme
+        toggle.drawerArrowDrawable.color =
+            getColor(R.color.app_text)
 
         // Apply the navigation drawer colours
         navigationView.itemTextColor =
@@ -75,6 +78,7 @@ class MainActivity : AppCompatActivity() {
             drawerLayout.closeDrawer(GravityCompat.START)
 
             when (item.itemId) {
+
                 R.id.nav_home -> true
 
                 R.id.nav_movies -> {
@@ -97,17 +101,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Connect the existing home screen buttons
-        findViewById<Button>(R.id.viewMoviesButton).setOnClickListener {
-            openMovieList()
-        }
+        findViewById<Button>(R.id.viewMoviesButton)
+            .setOnClickListener {
+                openMovieList()
+            }
 
-        findViewById<Button>(R.id.addMovieButton).setOnClickListener {
-            openAddMovie()
-        }
+        findViewById<Button>(R.id.addMovieButton)
+            .setOnClickListener {
+                openAddMovie()
+            }
 
-        findViewById<Button>(R.id.viewCinemaMapButton).setOnClickListener {
-            openCinemaMap()
-        }
+        findViewById<Button>(R.id.viewCinemaMapButton)
+            .setOnClickListener {
+                openCinemaMap()
+            }
 
         // Close the drawer before leaving the home screen
         onBackPressedDispatcher.addCallback(
@@ -115,9 +122,13 @@ class MainActivity : AppCompatActivity() {
             object : OnBackPressedCallback(true) {
 
                 override fun handleOnBackPressed() {
+
                     if (drawerLayout.isDrawerVisible(GravityCompat.START)) {
+
                         drawerLayout.closeDrawer(GravityCompat.START)
+
                     } else {
+
                         isEnabled = false
 
                         try {
@@ -136,9 +147,13 @@ class MainActivity : AppCompatActivity() {
     // Add spacing for the status bar and navigation bar
     private fun configureSystemBars() {
 
-        drawerLayout.setBackgroundColor(Color.parseColor("#0F1020"))
+        drawerLayout.setBackgroundColor(
+            getColor(R.color.app_background)
+        )
 
-        ViewCompat.setOnApplyWindowInsetsListener(drawerLayout) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(
+            drawerLayout
+        ) { view, insets ->
 
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -155,19 +170,26 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        // Use light system bar icons on the dark background
+        // Check whether dark mode is active
+        val isDarkMode =
+            (resources.configuration.uiMode and
+                    Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+
+        // Match the system bar icons to the current theme
         val controller = WindowInsetsControllerCompat(
             window,
             window.decorView
         )
 
-        controller.isAppearanceLightStatusBars = false
-        controller.isAppearanceLightNavigationBars = false
+        controller.isAppearanceLightStatusBars = !isDarkMode
+        controller.isAppearanceLightNavigationBars = !isDarkMode
 
         ViewCompat.requestApplyInsets(drawerLayout)
     }
 
     override fun onResume() {
+
         super.onResume()
 
         // Highlight Home when returning to the main screen
@@ -176,16 +198,25 @@ class MainActivity : AppCompatActivity() {
 
     // Open the movie list
     private fun openMovieList() {
-        startActivity(Intent(this, MovieListView::class.java))
+
+        startActivity(
+            Intent(this, MovieListView::class.java)
+        )
     }
 
     // Open the add movie screen
     private fun openAddMovie() {
-        startActivity(Intent(this, AddEditView::class.java))
+
+        startActivity(
+            Intent(this, AddEditView::class.java)
+        )
     }
 
     // Open the cinema map
     private fun openCinemaMap() {
-        startActivity(Intent(this, MapListView::class.java))
+
+        startActivity(
+            Intent(this, MapListView::class.java)
+        )
     }
 }

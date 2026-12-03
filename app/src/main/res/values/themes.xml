@@ -1,14 +1,34 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
 
-    <!-- Base application theme -->
+    <!-- Light application theme -->
     <style name="Base.Theme.MovieApp" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <item name="colorPrimary">@color/app_primary</item>
+        <item name="colorOnPrimary">@color/app_on_primary</item>
+
+        <item name="colorSecondary">@color/app_accent</item>
+        <item name="colorOnSecondary">@color/app_on_primary</item>
+
+        <item name="colorSurface">@color/app_surface</item>
+        <item name="colorOnSurface">@color/app_text</item>
+
+        <item name="colorError">@color/app_error</item>
+
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="android:windowBackground">@color/app_background</item>
+
+        <!-- Dark system bar icons for light mode -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
     </style>
 
     <style name="Theme.MovieApp" parent="Base.Theme.MovieApp" />
 
     <!-- Splash screen theme -->
     <style name="Theme.MovieApp.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0F1020</item>
+        <item name="windowSplashScreenBackground">@color/app_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_movie_splash</item>
         <item name="postSplashScreenTheme">@style/Theme.MovieApp</item>
     </style>

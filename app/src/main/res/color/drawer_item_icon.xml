@@ -3,8 +3,8 @@
 
     <item
         android:state_checked="true"
-        android:color="#FFFFFF" />
+        android:color="@color/app_on_primary" />
 
-    <item android:color="#B5A4FF" />
+    <item android:color="@color/app_accent" />
 
 </selector>
