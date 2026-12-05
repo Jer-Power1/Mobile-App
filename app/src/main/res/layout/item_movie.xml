@@ -19,7 +19,7 @@
         android:adjustViewBounds="true"
         android:background="@drawable/movie_input_background"
         android:src="@android:drawable/ic_menu_gallery"
-        android:contentDescription="Movie poster"
+        android:contentDescription="@string/movie_poster"
         android:layout_marginBottom="16dp" />
 
     <!-- Displays the movie title -->

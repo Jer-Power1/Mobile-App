@@ -12,7 +12,7 @@
         android:id="@+id/moviesTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="My Movies"
+        android:text="@string/my_movies"
         android:textColor="@color/app_text"
         android:textSize="30sp"
         android:textStyle="bold"
@@ -22,7 +22,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Your personal collection"
+        android:text="@string/personal_collection"
         android:textColor="@color/app_secondary_text"
         android:textSize="15sp"
         android:layout_marginBottom="24dp" />
@@ -30,7 +30,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="FILTER BY RELEASE MONTH"
+        android:text="@string/filter_release_month"
         android:textColor="@color/app_accent"
         android:textSize="12sp"
         android:textStyle="bold"
@@ -59,7 +59,7 @@
         android:id="@+id/returnButton"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:text="BACK TO MENU"
+        android:text="@string/back_to_menu"
         android:textColor="@color/app_secondary_button_text"
         android:textStyle="bold"
         android:backgroundTint="@color/app_secondary_button"

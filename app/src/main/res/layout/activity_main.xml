@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@color/app_surface"
-            app:title="Movie Vault"
+            app:title="@string/movie_vault_title"
             app:titleTextColor="@color/app_text" />
 
         <!-- Home screen content -->
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
-                android:text="&#127916;"
+                android:text="@string/movie_emoji"
                 android:textSize="64sp" />
 
             <TextView
@@ -45,7 +45,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.08"
-                android:text="MOVIE VAULT"
+                android:text="@string/movie_vault"
                 android:textColor="@color/app_text"
                 android:textSize="34sp"
                 android:textStyle="bold" />
@@ -55,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="48dp"
-                android:text="Your personal movie collection"
+                android:text="@string/movie_collection"
                 android:textColor="@color/app_secondary_text"
                 android:textSize="16sp" />
 
@@ -65,7 +65,7 @@
                 android:layout_height="56dp"
                 android:layout_marginBottom="16dp"
                 android:backgroundTint="@color/app_primary"
-                android:text="EXPLORE MY MOVIES"
+                android:text="@string/explore_movies"
                 android:textColor="@color/app_on_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -76,7 +76,7 @@
                 android:layout_height="56dp"
                 android:layout_marginBottom="16dp"
                 android:backgroundTint="@color/app_secondary_button"
-                android:text="+ ADD A MOVIE"
+                android:text="@string/add_a_movie"
                 android:textColor="@color/app_secondary_button_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -86,7 +86,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:backgroundTint="@color/app_secondary_button"
-                android:text="VIEW CINEMA MAP"
+                android:text="@string/view_cinema_map"
                 android:textColor="@color/app_secondary_button_text"
                 android:textSize="15sp"
                 android:textStyle="bold" />
