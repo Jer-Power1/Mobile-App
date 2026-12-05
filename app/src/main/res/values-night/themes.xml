@@ -18,9 +18,8 @@
         <item name="android:colorBackground">@color/app_background</item>
         <item name="android:windowBackground">@color/app_background</item>
 
-        <!-- Light system bar icons for dark mode -->
+        <!-- Light status bar icons for dark mode -->
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
 
     </style>
 
