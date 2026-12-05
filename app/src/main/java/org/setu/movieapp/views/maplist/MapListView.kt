@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -178,20 +179,19 @@ class MapListView : AppCompatActivity() {
     }
 
     // Displays instructions above the map
-    fun showMapInstructions(message: String) {
+    fun showMapInstructions(@StringRes message: Int) {
 
-        mapInstructions.text = message
+        mapInstructions.setText(message)
     }
 
     // Resets the movie information panel
     fun clearSelection() {
 
-        mapTitleText.text = "No movie selected"
+        mapTitleText.setText(R.string.no_movie_selected)
 
-        mapDescText.text =
-            "Select a marker to display movie information."
+        mapDescText.setText(R.string.select_marker_message)
 
-        mapDateText.text = "Release date"
+        mapDateText.setText(R.string.release_date)
 
         mapImageView.setImageResource(
             android.R.drawable.ic_menu_gallery
@@ -201,13 +201,13 @@ class MapListView : AppCompatActivity() {
     }
 
     // Displays a message when no cinema locations are saved
-    fun showEmptyMap(message: String) {
+    fun showEmptyMap(@StringRes message: Int) {
 
-        mapInstructions.text = "No saved cinema locations"
+        mapInstructions.setText(R.string.no_saved_locations)
 
-        mapTitleText.text = "No cinema locations"
+        mapTitleText.setText(R.string.no_cinema_locations)
 
-        mapDescText.text = message
+        mapDescText.setText(message)
 
         mapDateText.text = ""
 
@@ -295,19 +295,53 @@ class MapListView : AppCompatActivity() {
         }
     }
 
+    // Formats the release date using string resources
+    private fun formatReleaseDate(
+        day: Int,
+        month: Int
+    ): String {
+
+        val monthNames =
+            resources.getStringArray(R.array.month_names)
+
+        val monthName =
+            monthNames.getOrNull(month - 1)
+
+        return if (monthName != null && day in 1..31) {
+
+            getString(
+                R.string.map_release_date_format,
+                day,
+                monthName
+            )
+
+        } else {
+
+            getString(R.string.release_date_unavailable)
+        }
+    }
+
     // Displays information supplied by the presenter
     fun showMovieDetails(
         title: String,
         description: String,
-        releaseDate: String,
+        releaseDay: Int,
+        releaseMonth: Int,
         imageUri: String?
     ) {
 
         editMovieButton.isEnabled = true
 
         mapTitleText.text = title
-        mapDescText.text = description
-        mapDateText.text = releaseDate
+
+        mapDescText.text = description.ifBlank {
+            getString(R.string.no_description)
+        }
+
+        mapDateText.text = formatReleaseDate(
+            releaseDay,
+            releaseMonth
+        )
 
         // Clear the previous movie poster
         mapImageView.setImageDrawable(null)

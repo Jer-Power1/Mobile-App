@@ -1,5 +1,6 @@
 package org.setu.movieapp.views.maplist
 
+import org.setu.movieapp.R
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.Movie
 import org.setu.movieapp.models.MovieList
@@ -12,12 +13,6 @@ class MapListPresenter(
 
     var selectedMovieId: Long? = null
         private set
-
-    private val monthNames = listOf(
-        "January", "February", "March", "April",
-        "May", "June", "July", "August",
-        "September", "October", "November", "December"
-    )
 
     // Restore the previously selected movie
     fun initialise(movieId: Long?) {
@@ -53,9 +48,9 @@ class MapListPresenter(
             selectedMovieId = null
 
             val message = if (movies.loadError != null) {
-                "Saved movies could not be loaded."
+                R.string.saved_movies_unavailable
             } else {
-                "Add a cinema location to a movie to display it on the map."
+                R.string.add_location_message
             }
 
             view.showEmptyMap(message)
@@ -63,7 +58,7 @@ class MapListPresenter(
         } else {
 
             view.showMapInstructions(
-                "Tap a cinema marker to view movie details"
+                R.string.map_list_instructions
             )
 
             view.showMarkers(locatedMovies)
@@ -90,24 +85,6 @@ class MapListPresenter(
         )
     }
 
-    // Formats the movie release date
-    private fun formatReleaseDate(movie: Movie): String {
-
-        val day = movie.releaseDay.toInt()
-        val month = movie.releaseMonth.toInt()
-
-        val monthName = monthNames.getOrNull(month - 1)
-
-        return if (monthName != null && day in 1..31) {
-
-            "Release: $day $monthName"
-
-        } else {
-
-            "Release date unavailable"
-        }
-    }
-
     // Displays the selected movie information
     fun selectMovie(movieId: Long) {
 
@@ -122,14 +99,12 @@ class MapListPresenter(
 
         selectedMovieId = movie.id
 
-        val description = movie.description.ifBlank {
-            "No description available"
-        }
-
+        // Pass the movie details to the view for display
         view.showMovieDetails(
             movie.title,
-            description,
-            formatReleaseDate(movie),
+            movie.description,
+            movie.releaseDay.toInt(),
+            movie.releaseMonth.toInt(),
             movie.imageUri
         )
 

@@ -51,12 +51,24 @@
     <string name="select_marker_message">Select a marker to display movie information.</string>
     <string name="edit_movie_button">EDIT MOVIE</string>
     <string name="return_button">RETURN</string>
+    <string name="no_saved_locations">No saved cinema locations</string>
+    <string name="no_cinema_locations">No cinema locations</string>
+    <string name="add_location_message">Add a cinema location to a movie to display it on the map.</string>
+    <string name="no_description">No description available</string>
+    <string name="release_date_unavailable">Release date unavailable</string>
 
     <!-- Cinema location picker -->
     <string name="select_cinema_location">Select Cinema Location</string>
     <string name="map_picker_instructions">Tap the map or use your current location</string>
     <string name="use_my_location">USE MY LOCATION</string>
     <string name="use_this_location">USE THIS LOCATION</string>
+    <string name="selected_cinema_location">Selected Cinema Location</string>
+    <string name="invalid_device_location">Invalid device location</string>
+    <string name="current_location_selected">Current location selected</string>
+    <string name="location_unavailable">Unable to find your location. Please select it manually.</string>
+    <string name="location_permission_denied">Location permission denied</string>
+    <string name="location_permission_required">Location permission is required</string>
+    <string name="finding_location">Finding your location...</string>
 
     <!-- Navigation drawer -->
     <string name="nav_home">Home</string>
@@ -65,5 +77,52 @@
     <string name="dark_mode_description">Dark mode</string>
     <string name="drawer_open">Open navigation drawer</string>
     <string name="drawer_close">Close navigation drawer</string>
+
+    <!-- Validation and movie messages -->
+    <string name="movie_not_found">Movie not found</string>
+    <string name="title_required">Title is required</string>
+    <string name="release_date_required">Please select a release date</string>
+    <string name="movie_created">Movie created</string>
+    <string name="movie_updated">Movie updated</string>
+    <string name="invalid_movie_details">Invalid movie details</string>
+    <string name="unable_to_save_movie">Unable to save movie data.</string>
+    <string name="unable_to_delete_movie">Unable to delete movie</string>
+
+    <!-- Confirmation dialogs -->
+    <string name="delete_movie">Delete Movie</string>
+    <string name="delete_movie_confirmation">Are you sure you want to delete %1$s?</string>
+    <string name="delete_action">Delete</string>
+    <string name="cancel_action">Cancel</string>
+    <string name="ok_action">OK</string>
+
+    <!-- Storage messages -->
+    <string name="storage_error">Storage Error</string>
+    <string name="saved_movies_unavailable">Saved movies could not be loaded.</string>
+    <string name="storage_error_message">Saved movies could not be loaded. Your saved file has not been overwritten.</string>
+    <string name="storage_changes_blocked">Saved data could not be loaded. Changes are blocked.</string>
+
+    <!-- Formatted movie details -->
+    <string name="selected_date_format">%1$d %2$s</string>
+    <string name="map_release_date_format">Release: %1$d %2$s</string>
+    <string name="short_release_date_format">%1$d/%2$d</string>
+    <string name="coordinates_format">Latitude: %1$.5f\nLongitude: %2$.5f</string>
+
+    <!-- Release month names -->
+    <string name="all_months">All Months</string>
+
+    <string-array name="month_names">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
 
 </resources>

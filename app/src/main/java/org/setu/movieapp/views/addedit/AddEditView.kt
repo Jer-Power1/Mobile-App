@@ -10,10 +10,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import org.setu.movieapp.views.mappicker.MapPickerView
 import org.setu.movieapp.R
 import java.util.Calendar
+import java.util.Locale
 
 class AddEditView : AppCompatActivity() {
 
@@ -198,8 +200,8 @@ class AddEditView : AppCompatActivity() {
     // Displays the edit screen heading
     fun showEditMode() {
 
-        findViewById<TextView>(R.id.formTitle).text =
-            "Edit Movie"
+        findViewById<TextView>(R.id.formTitle)
+            .setText(R.string.edit_movie)
     }
 
     // Displays the existing movie details
@@ -213,13 +215,39 @@ class AddEditView : AppCompatActivity() {
     }
 
     // Displays the selected release date
-    fun showReleaseDate(date: String) {
-        selectedDateText.text = date
+    fun showReleaseDate(day: Int, month: Int) {
+
+        val monthNames =
+            resources.getStringArray(R.array.month_names)
+
+        val monthName =
+            monthNames.getOrNull(month - 1) ?: return
+
+        selectedDateText.text = getString(
+            R.string.selected_date_format,
+            day,
+            monthName
+        )
     }
 
     // Displays the selected cinema location
-    fun showLocation(location: String) {
-        selectedLocationText.text = location
+    fun showLocation(latitude: Double?, longitude: Double?) {
+
+        if (latitude != null && longitude != null) {
+
+            selectedLocationText.text = String.format(
+                Locale.US,
+                getString(R.string.coordinates_format),
+                latitude,
+                longitude
+            )
+
+        } else {
+
+            selectedLocationText.setText(
+                R.string.no_cinema_location
+            )
+        }
     }
 
     // Displays the selected movie poster
@@ -249,13 +277,13 @@ class AddEditView : AppCompatActivity() {
     }
 
     // Displays a title validation error
-    fun showTitleError(message: String) {
-        titleInput.error = message
+    fun showTitleError(@StringRes message: Int) {
+        titleInput.error = getString(message)
     }
 
     // Displays a message to the user
     fun showMessage(
-        message: String,
+        @StringRes message: Int,
         longDuration: Boolean = false
     ) {
 

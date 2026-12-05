@@ -1,5 +1,6 @@
 package org.setu.movieapp.views.mappicker
 
+import org.setu.movieapp.R
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.MovieList
 
@@ -100,14 +101,10 @@ class MapPickerPresenter(
         selectedLatitude = latitude
         selectedLongitude = longitude
 
-        val markerTitle = movieTitle.ifBlank {
-            "Selected Cinema Location"
-        }
-
         view.showSelectedMarker(
             selectedLatitude,
             selectedLongitude,
-            markerTitle
+            movieTitle
         )
     }
 
@@ -123,7 +120,7 @@ class MapPickerPresenter(
     ) {
 
         if (!isValidLocation(latitude, longitude)) {
-            view.showMessage("Invalid device location")
+            view.showMessage(R.string.invalid_device_location)
             return
         }
 
@@ -131,14 +128,12 @@ class MapPickerPresenter(
 
         view.centreMap(latitude, longitude)
 
-        view.showMessage("Current location selected")
+        view.showMessage(R.string.current_location_selected)
     }
 
     // Handles an unsuccessful location request
     fun locationUnavailable() {
-        view.showMessage(
-            "Unable to find your location. Please select it manually."
-        )
+        view.showMessage(R.string.location_unavailable)
     }
 
     // Returns the selected coordinates to the movie form
