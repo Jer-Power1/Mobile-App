@@ -81,9 +81,10 @@ adapted to suit the movie application.
 
 ### Running the Application
 
-1. Clone the GitHub repository:
+1. Clone the GitHub repository into a suitable workspace
+   if you do not already have a local copy:
 
-   git clone https://github.com/Jer-Power1/Mobile-App.git
+       git clone https://github.com/Jer-Power1/Mobile-App.git
 
 2. Open the project in Android Studio.
 3. Allow Gradle to synchronise the project dependencies.
@@ -318,3 +319,137 @@ The project uses:
 
 Features were developed in separate stages to maintain
 a clear development history.
+
+## Known Limitations
+
+- Movie data is stored locally on the device.
+- Firebase and cloud synchronisation are not implemented.
+- User authentication is not implemented.
+- Map tiles require an internet connection when not cached.
+- Current location accuracy depends on device permissions
+  and available location providers.
+- Movies sharing the same cinema coordinates may have
+  overlapping map markers.
+- Release dates store the day and month rather than a full year.
+- Model validation checks day and month ranges independently.
+- Unsaved form data may be lost during activity recreation.
+- Automated tests focus on model validation rather than
+  complete user interface and location testing.
+- Some non-blocking Android Lint warnings remain.
+
+## Future Improvements
+
+Possible future improvements include:
+
+- Cloud storage using Firebase.
+- User accounts and authentication.
+- Full release dates including the year.
+- Automatic movie information and poster retrieval.
+- Improved handling of overlapping cinema markers.
+- Additional presenter and user interface tests.
+- Improved handling of unsaved form state.
+
+These features are not included in the current implementation.
+
+## References
+
+### Module Resources
+
+- Tamas Grosz, SETU Mobile App Development lectures.
+- SETU Placemark laboratory exercises.
+- Model-View-Presenter lecture slides (mvp.pdf).
+- Placemark MVP lecture slides (mvp-placemark.pdf).
+- Mobile App Development Assignment 2 specification.
+
+The Placemark laboratory exercises provided the foundation
+for application development, navigation, persistence,
+maps and architectural organisation.
+
+### Technical Documentation
+
+- Kotlin:
+  https://kotlinlang.org/docs/home.html
+
+- Android Developers:
+  https://developer.android.com/
+
+- RecyclerView:
+  https://developer.android.com/develop/ui/views/layout/recyclerview
+
+- Android DatePicker:
+  https://developer.android.com/develop/ui/views/components/pickers
+
+- Android location permissions:
+  https://developer.android.com/develop/sensors-and-location/location/permissions
+
+- Android application storage:
+  https://developer.android.com/training/data-storage/app-specific
+
+- SharedPreferences:
+  https://developer.android.com/training/data-storage/shared-preferences
+
+- Android dark theme:
+  https://developer.android.com/develop/ui/views/theming/darktheme
+
+- Android splash screen:
+  https://developer.android.com/develop/ui/views/launch/splash-screen
+
+- Android string resources:
+  https://developer.android.com/guide/topics/resources/string-resource
+
+- Material Design 3:
+  https://m3.material.io/
+
+- Gson:
+  https://github.com/google/gson
+
+- osmdroid:
+  https://github.com/osmdroid/osmdroid
+
+- OpenStreetMap:
+  https://www.openstreetmap.org/
+
+- Timber:
+  https://github.com/JakeWharton/timber
+
+- JUnit 4:
+  https://junit.org/junit4/
+
+- Git:
+  https://git-scm.com/doc
+
+- GitHub:
+  https://docs.github.com/
+
+### Map Attribution
+
+Map data is provided by OpenStreetMap contributors.
+
+https://www.openstreetmap.org/copyright
+
+## ## AI Usage and Disclosure
+
+OpenAI ChatGPT was used as a development support tool throughout this project, alongside the SETU lectures and Placemark laboratory exercises.
+
+AI assistance was used for:
+
+- Adapting laboratory examples to the movie application.
+- Generating and refining Kotlin and XML code.
+- Troubleshooting errors and debugging functionality.
+- Understanding MVP architecture and Android development concepts.
+- Assisting with unit tests and code improvements.
+- Supporting GitHub workflows and project documentation.
+
+The application was developed incrementally, with individual features implemented, integrated and checked throughout development.
+
+I managed the project requirements, feature selection, code integration, build verification and version control using Android Studio and GitHub.
+
+AI was used to support the development process, rather than as an independent replacement for the entire project.
+
+**AI Tool:** OpenAI ChatGPT (https://chatgpt.com/)
+
+## Repository
+
+https://github.com/Jer-Power1/Mobile-App
+
+Developed for the SETU Mobile App Development CA2 assignment.
