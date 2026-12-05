@@ -1,10 +1,11 @@
 package org.setu.movieapp.views.addedit
 
+import org.setu.movieapp.R
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.Movie
 import org.setu.movieapp.models.MovieList
+import timber.log.Timber
 import java.io.IOException
-import java.util.Locale
 
 class AddEditPresenter(
     private val view: AddEditView,
@@ -45,7 +46,7 @@ class AddEditPresenter(
         val movie = movies.findOne(id)
 
         if (movie == null) {
-            view.showMessage("Movie not found")
+            view.showMessage(R.string.movie_not_found)
             view.closeScreen()
             return
         }
@@ -76,31 +77,13 @@ class AddEditPresenter(
         updateDateText()
     }
 
-    // Formats the selected release date
+    // Requests the view to display the selected release date
     private fun updateDateText() {
 
         val day = selectedDay ?: return
         val month = selectedMonth ?: return
 
-        val monthNames = listOf(
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December"
-        )
-
-        val monthName =
-            monthNames.getOrNull(month - 1) ?: return
-
-        view.showReleaseDate("$day $monthName")
+        view.showReleaseDate(day, month)
     }
 
     // Stores the selected movie poster
@@ -127,29 +110,13 @@ class AddEditPresenter(
         }
     }
 
-    // Formats the selected cinema coordinates
+    // Requests the view to display the cinema coordinates
     private fun updateLocationText() {
 
-        val latitude = selectedLatitude
-        val longitude = selectedLongitude
-
-        if (latitude != null && longitude != null) {
-
-            val locationText = String.format(
-                Locale.US,
-                "Latitude: %.5f\nLongitude: %.5f",
-                latitude,
-                longitude
-            )
-
-            view.showLocation(locationText)
-
-        } else {
-
-            view.showLocation(
-                "No cinema location selected"
-            )
-        }
+        view.showLocation(
+            selectedLatitude,
+            selectedLongitude
+        )
     }
 
     // Requests the view to open the map picker
@@ -170,7 +137,7 @@ class AddEditPresenter(
         val movieDescription = description.trim()
 
         if (movieTitle.isEmpty()) {
-            view.showTitleError("Title is required")
+            view.showTitleError(R.string.title_required)
             return
         }
 
@@ -178,9 +145,7 @@ class AddEditPresenter(
         val month = selectedMonth
 
         if (day == null || month == null) {
-            view.showMessage(
-                "Please select a release date"
-            )
+            view.showMessage(R.string.release_date_required)
             return
         }
 
@@ -202,30 +167,35 @@ class AddEditPresenter(
 
                 movies.create(movie)
 
-                view.showMessage("Movie created")
+                view.showMessage(R.string.movie_created)
 
             } else {
 
                 movies.update(movie)
 
-                view.showMessage("Movie updated")
+                view.showMessage(R.string.movie_updated)
             }
 
             view.closeScreen()
 
         } catch (e: IllegalArgumentException) {
 
-            view.showMessage(
-                e.message ?: "Invalid movie details"
-            )
+            Timber.e(e, "Invalid movie details")
+
+            view.showMessage(R.string.invalid_movie_details)
 
         } catch (e: IOException) {
 
+            Timber.e(e, "Unable to save movie")
+
             // Keep the form open if saving fails
-            view.showMessage(
-                e.message ?: "Unable to save movie",
-                true
-            )
+            val message = if (movies.loadError != null) {
+                R.string.storage_changes_blocked
+            } else {
+                R.string.unable_to_save_movie
+            }
+
+            view.showMessage(message, true)
         }
     }
 

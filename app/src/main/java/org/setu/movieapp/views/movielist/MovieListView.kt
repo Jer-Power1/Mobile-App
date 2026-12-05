@@ -10,6 +10,7 @@ import android.widget.Spinner
 import android.widget.AdapterView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -49,10 +50,15 @@ class MovieListView : AppCompatActivity(), OnMovieListener {
         // Set up the month dropdown
         monthSpinner = findViewById(R.id.monthSpinner)
 
+        // Load the month names from string resources
+        val months = listOf(
+            getString(R.string.all_months)
+        ) + resources.getStringArray(R.array.month_names).toList()
+
         val spinnerAdapter = object : ArrayAdapter<String>(
             this,
             android.R.layout.simple_spinner_item,
-            presenter.months
+            months
         ) {
 
             override fun getView(
@@ -153,32 +159,33 @@ class MovieListView : AppCompatActivity(), OnMovieListener {
     fun showDeleteConfirmation(movie: Movie) {
 
         AlertDialog.Builder(this)
-            .setTitle("Delete Movie")
+            .setTitle(R.string.delete_movie)
             .setMessage(
-                "Are you sure you want to delete ${movie.title}?"
+                getString(
+                    R.string.delete_movie_confirmation,
+                    movie.title
+                )
             )
-            .setPositiveButton("Delete") { _, _ ->
+            .setPositiveButton(R.string.delete_action) { _, _ ->
 
                 presenter.deleteMovie(movie)
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel_action, null)
             .show()
     }
 
     // Displays an error if saved movies could not be loaded
-    fun showStorageError(message: String) {
+    fun showStorageError() {
 
         AlertDialog.Builder(this)
-            .setTitle("Storage Error")
-            .setMessage(
-                "$message Your saved file has not been overwritten."
-            )
-            .setPositiveButton("OK", null)
+            .setTitle(R.string.storage_error)
+            .setMessage(R.string.storage_error_message)
+            .setPositiveButton(R.string.ok_action, null)
             .show()
     }
 
     // Displays a message to the user
-    fun showMessage(message: String) {
+    fun showMessage(@StringRes message: Int) {
 
         Toast.makeText(
             this,

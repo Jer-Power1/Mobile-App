@@ -1,5 +1,6 @@
 package org.setu.movieapp.views.movielist
 
+import org.setu.movieapp.R
 import org.setu.movieapp.main.AppData
 import org.setu.movieapp.models.Movie
 import org.setu.movieapp.models.MovieList
@@ -13,18 +14,11 @@ class MovieListPresenter(
 
     private var selectedMonth = 0
 
-    val months = listOf(
-        "All Months",
-        "January", "February", "March", "April",
-        "May", "June", "July", "August",
-        "September", "October", "November", "December"
-    )
-
     // Initialise the movie list
     fun initialise() {
 
-        movies.loadError?.let { message ->
-            view.showStorageError(message)
+        if (movies.loadError != null) {
+            view.showStorageError()
         }
 
         refreshMovies()
@@ -57,9 +51,7 @@ class MovieListPresenter(
 
         view.showMovies(filteredMovies)
 
-        Timber.i(
-            "Filtering movies by: ${months[selectedMonth]}"
-        )
+        Timber.i("Filtering movies by month: $selectedMonth")
     }
 
     // Opens the selected movie for editing
@@ -90,9 +82,15 @@ class MovieListPresenter(
 
         } catch (e: IOException) {
 
-            view.showMessage(
-                e.message ?: "Unable to delete movie"
-            )
+            Timber.e(e, "Unable to delete movie")
+
+            val message = if (movies.loadError != null) {
+                R.string.storage_changes_blocked
+            } else {
+                R.string.unable_to_delete_movie
+            }
+
+            view.showMessage(message)
         }
     }
 

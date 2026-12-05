@@ -58,8 +58,13 @@ class MovieAdapter(
         holder.titleText.text = movie.title
         holder.descriptionText.text = movie.description
 
+        // Formats the release date using a string resource
         holder.releaseDateText.text =
-            "${movie.releaseDay.toInt()}/${movie.releaseMonth.toInt()}"
+            holder.itemView.context.getString(
+                R.string.short_release_date_format,
+                movie.releaseDay.toInt(),
+                movie.releaseMonth.toInt()
+            )
 
         // Converts the saved image string into a URI
         val imageUri = movie.imageUri?.let {

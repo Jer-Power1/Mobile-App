@@ -2,6 +2,7 @@ package org.setu.movieapp.main
 
 import android.app.Application
 import android.widget.Toast
+import org.setu.movieapp.R
 import org.setu.movieapp.helpers.ThemePreferences
 import timber.log.Timber
 
@@ -24,11 +25,11 @@ class MovieApplication : Application() {
         AppData.initialize(this)
 
         // Display any storage errors
-        AppData.movies.loadError?.let { message ->
+        if (AppData.movies.loadError != null) {
 
             Toast.makeText(
                 this,
-                message,
+                R.string.saved_movies_unavailable,
                 Toast.LENGTH_LONG
             ).show()
         }

@@ -11,6 +11,7 @@ import android.os.CancellationSignal
 import android.widget.Button
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
@@ -41,7 +42,7 @@ class MapPickerView : AppCompatActivity() {
             if (hasLocationPermission()) {
                 getCurrentLocation()
             } else {
-                showMessage("Location permission denied")
+                showMessage(R.string.location_permission_denied)
             }
         }
 
@@ -206,7 +207,7 @@ class MapPickerView : AppCompatActivity() {
         val cancellationSignal = CancellationSignal()
         locationRequest = cancellationSignal
 
-        showMessage("Finding your location...")
+        showMessage(R.string.finding_location)
 
         try {
 
@@ -239,7 +240,7 @@ class MapPickerView : AppCompatActivity() {
 
         } catch (e: SecurityException) {
             cancelLocationRequest()
-            showMessage("Location permission is required")
+            showMessage(R.string.location_permission_required)
 
         } catch (e: IllegalArgumentException) {
             cancelLocationRequest()
@@ -254,7 +255,7 @@ class MapPickerView : AppCompatActivity() {
     }
 
     // Displays a short message to the user
-    fun showMessage(message: String) {
+    fun showMessage(@StringRes message: Int) {
         Toast.makeText(
             this,
             message,
@@ -347,10 +348,13 @@ class MapPickerView : AppCompatActivity() {
             longitude
         )
 
-        selectedMarker?.title = title
+        // Use the default title if no movie title was entered
+        selectedMarker?.title = title.ifBlank {
+            getString(R.string.selected_cinema_location)
+        }
 
         selectedMarker?.snippet =
-            "Selected Cinema Location"
+            getString(R.string.selected_cinema_location)
 
         map.invalidate()
     }

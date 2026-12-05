@@ -16,7 +16,7 @@
             android:id="@+id/formTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Add Movie"
+            android:text="@string/add_movie"
             android:textColor="@color/app_text"
             android:textSize="30sp"
             android:textStyle="bold"
@@ -26,7 +26,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Fill in the details below"
+            android:text="@string/fill_movie_details"
             android:textColor="@color/app_secondary_text"
             android:textSize="15sp"
             android:layout_marginBottom="28dp" />
@@ -34,7 +34,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MOVIE TITLE"
+            android:text="@string/movie_title_label"
             android:textColor="@color/app_accent"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -45,7 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:background="@drawable/movie_input_background"
-            android:hint="Enter movie title"
+            android:hint="@string/movie_title_hint"
             android:textColor="@color/app_text"
             android:textColorHint="@color/app_secondary_text"
             android:inputType="textCapSentences"
@@ -56,7 +56,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="DESCRIPTION"
+            android:text="@string/description_label"
             android:textColor="@color/app_accent"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -67,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:background="@drawable/movie_input_background"
-            android:hint="What's this movie about?"
+            android:hint="@string/description_hint"
             android:textColor="@color/app_text"
             android:textColorHint="@color/app_secondary_text"
             android:inputType="textMultiLine"
@@ -78,7 +78,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="RELEASE DATE"
+            android:text="@string/release_date_label"
             android:textColor="@color/app_accent"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -88,7 +88,7 @@
             android:id="@+id/datePickerButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="SELECT RELEASE DATE"
+            android:text="@string/select_release_date"
             android:textColor="@color/app_secondary_button_text"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -99,7 +99,7 @@
             android:id="@+id/selectedDateText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No release date selected"
+            android:text="@string/no_release_date"
             android:textColor="@color/app_secondary_text"
             android:textSize="14sp"
             android:layout_marginBottom="28dp" />
@@ -108,7 +108,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MOVIE POSTER"
+            android:text="@string/movie_poster_label"
             android:textColor="@color/app_accent"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -123,7 +123,7 @@
             android:adjustViewBounds="true"
             android:background="@drawable/movie_input_background"
             android:src="@android:drawable/ic_menu_gallery"
-            android:contentDescription="Movie poster preview"
+            android:contentDescription="@string/movie_poster_preview"
             android:layout_marginBottom="12dp" />
 
         <!-- Opens the image picker -->
@@ -131,7 +131,7 @@
             android:id="@+id/imagePickButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="SELECT MOVIE POSTER"
+            android:text="@string/select_movie_poster"
             android:textColor="@color/app_secondary_button_text"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -142,7 +142,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="CINEMA LOCATION"
+            android:text="@string/cinema_location_label"
             android:textColor="@color/app_accent"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -153,7 +153,7 @@
             android:id="@+id/buttonLoc"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="SELECT CINEMA LOCATION"
+            android:text="@string/select_cinema_location_button"
             android:textColor="@color/app_secondary_button_text"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -165,7 +165,7 @@
             android:id="@+id/selectedLocationText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No cinema location selected"
+            android:text="@string/no_cinema_location"
             android:textColor="@color/app_secondary_text"
             android:textSize="14sp"
             android:layout_marginBottom="28dp" />
@@ -174,7 +174,7 @@
             android:id="@+id/saveButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="SAVE MOVIE"
+            android:text="@string/save_movie"
             android:textColor="@color/app_on_primary"
             android:textStyle="bold"
             android:backgroundTint="@color/app_primary"
@@ -184,7 +184,7 @@
             android:id="@+id/cancelButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="CANCEL"
+            android:text="@string/cancel"
             android:textColor="@color/app_secondary_button_text"
             android:textStyle="bold"
             android:backgroundTint="@color/app_secondary_button" />
