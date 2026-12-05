@@ -102,3 +102,219 @@ adapted to suit the movie application.
 8. Tap a movie to edit it or long press to delete it.
 9. Open View Cinema Map to explore saved cinema locations.
 10. Use the navigation drawer to switch between light and dark modes.
+
+## Application Architecture
+
+The application uses the Model-View-Presenter (MVP) architecture
+for its main movie management and map features.
+
+MVP separates the application into three main responsibilities.
+
+### Model
+
+The model manages application data and storage.
+
+- Movie.kt represents an individual movie.
+- MovieList.kt manages the movie collection.
+- MovieList handles creating, retrieving, updating and deleting movies.
+- MovieList also manages JSON loading and saving.
+- Movie validates movie details before they are saved.
+
+### View
+
+The view manages the user interface and user interactions.
+
+- Displays movie information.
+- Handles button clicks and input fields.
+- Displays validation messages and dialogs.
+- Renders maps and markers.
+- Passes user actions to the presenter.
+
+### Presenter
+
+The presenter manages application logic and communicates
+between the view and model.
+
+- Retrieves movie data from the model.
+- Handles movie creation and editing.
+- Handles movie filtering and deletion.
+- Validates selected locations.
+- Supplies information to the view.
+
+The home screen remains a simple activity because it mainly
+handles navigation between application features.
+
+### Project Structure
+
+The main Kotlin source code is located in:
+
+app/src/main/java/org/setu/movieapp/
+
+| Package | Responsibility |
+| --- | --- |
+| main | Application startup and shared application data |
+| models | Movie data, validation and JSON persistence |
+| helpers | Theme preference management |
+| views.home | Home screen and navigation drawer |
+| views.addedit | Movie creation and editing |
+| views.movielist | Movie list, filtering and deletion |
+| views.mappicker | Cinema location selection |
+| views.maplist | Saved cinema locations and movie details |
+
+### Example MVP Workflow
+
+When the user saves a movie:
+
+1. AddEditView receives the save button click.
+2. AddEditPresenter handles the save request.
+3. The presenter checks the entered movie details.
+4. MovieList creates or updates the movie.
+5. The model saves the updated collection to JSON.
+6. The presenter instructs the view to display the result.
+
+This separation makes the application easier to maintain
+and allows model validation to be tested independently.
+
+## JSON Persistence
+
+Movie data is stored locally in a file named movie_list.json.
+
+The file is located in the application's internal storage.
+
+Gson converts the movie collection into JSON when saving
+and converts the JSON back into Movie objects when loading.
+
+When the application starts:
+
+1. MovieApplication initialises the application.
+2. AppData initialises the shared MovieList.
+3. MovieList attempts to load the saved JSON file.
+4. Saved movies are validated and made available to the application.
+
+The collection is saved after successful create, update
+and delete operations.
+
+AtomicFile is used to reduce the risk of incomplete file writes.
+
+If saved data cannot be loaded, the application reports an error
+and blocks changes to avoid overwriting the existing saved file.
+
+## Cinema Map Implementation
+
+The application uses osmdroid to display OpenStreetMap maps.
+
+Each movie can optionally contain latitude and longitude values
+representing a selected cinema location.
+
+The user can select a location manually by interacting with
+the map or by requesting the current device location.
+
+Location permissions are requested when required.
+
+The selected coordinates are returned to the movie form
+and saved with the movie details.
+
+The cinema map displays markers for movies with valid
+saved locations.
+
+Selecting a marker displays the associated movie title,
+description, release date and poster.
+
+The map automatically adjusts its position and zoom to
+display saved cinema locations.
+
+## Validation
+
+Validation is performed before movie data is saved.
+
+The application checks:
+
+- Movie titles cannot be empty or contain only whitespace.
+- A release date must be selected.
+- Release days must be whole numbers between 1 and 31.
+- Release months must be whole numbers between 1 and 12.
+- Latitude must be between -90 and 90.
+- Longitude must be between -180 and 180.
+- Both coordinates must be present when a location is saved.
+- Invalid numerical values are rejected.
+
+Movie posters, descriptions and cinema locations are optional.
+
+Validation messages are displayed using centralised
+Android string resources.
+
+## Theme Management
+
+The application supports light and dark modes.
+
+The selected theme is saved using SharedPreferences
+and restored when the application starts.
+
+Separate colour resources are provided in the values
+and values-night resource folders.
+
+The application uses a Material 3 DayNight theme.
+
+User-facing strings, colours and formatted messages are
+centralised in XML resources to improve maintainability.
+
+## Testing
+
+### Unit Testing
+
+The project contains 20 JUnit model tests in MovieTest.kt.
+
+The tests cover:
+
+- Valid movie details.
+- Empty and blank movie titles.
+- Invalid release days and months.
+- Fractional and invalid numerical dates.
+- Minimum and maximum release date values.
+- Optional cinema locations.
+- Valid and invalid coordinates.
+- Missing latitude or longitude values.
+- Copying movie objects without changing the original.
+
+### Build Verification
+
+The following Gradle tasks are used to verify the application:
+
+    .\gradlew.bat assembleDebug
+    .\gradlew.bat testDebugUnitTest
+    .\gradlew.bat lintDebug
+
+The combined application build, unit test task and Android
+Lint task completed successfully after the string resource
+and theme compatibility improvements.
+
+Android Lint reported no blocking errors after the
+compatibility fixes. Non-blocking warnings remain.
+
+### Manual Testing Checklist
+
+- Create, edit and delete movies.
+- Check title and release date validation.
+- Filter movies by release month.
+- Select and display movie posters.
+- Select cinema locations manually.
+- Request the current device location.
+- Display saved cinema markers.
+- Restart the application and check saved movie data.
+- Switch between light and dark modes.
+- Restart the application and check the saved theme.
+
+## Version Control
+
+Git and GitHub were used throughout development.
+
+The project uses:
+
+- Incremental commits.
+- GitHub issues.
+- Feature branches.
+- Pull requests.
+- Merging completed features into the main branch.
+
+Features were developed in separate stages to maintain
+a clear development history.
